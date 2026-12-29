@@ -30,10 +30,25 @@ Finch Code provides dedicated native installers for all major desktop environmen
 
 ## Installation
 
-1. Download the installer matching your operating system and processor architecture from the official **Finch Developer Software** download page or releases section.
-2. **macOS:** Open the `.dmg` file and drag **Finch Code** into your `Applications` folder.
-3. **Windows:** Run the `.exe` or `.msi` installer and follow the on-screen setup wizard.
-4. **Linux:** Install via your distribution's package manager (`.deb`, `.rpm`) or run the universal `.AppImage` / `.tar.gz` archive.
+### Linux (quick install)
+
+Install the latest Linux release (auto-detects x64 / ARM64) with:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux-dl/install.sh | bash
+```
+
+You can also download a `.AppImage`, `.tar.gz`, or package from the [Releases](https://github.com/finch-devsoft/finch-code/releases) page.
+
+### macOS
+
+1. Download the macOS installer (`.dmg`) for Apple Silicon or Intel from [Releases](https://github.com/finch-devsoft/finch-code/releases).
+2. Open the `.dmg` and drag **Finch Code** into your `Applications` folder.
+
+### Windows
+
+1. Download the Windows installer (`.exe` / `.msi`) for x64 or ARM64 from [Releases](https://github.com/finch-devsoft/finch-code/releases).
+2. Run the installer and follow the setup wizard.
 
 ---
 

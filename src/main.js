@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, nativeTheme, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -6,8 +6,8 @@ const { spawn } = require('child_process');
 
 const isDev = !app.isPackaged;
 let mainWindow = null;
-const ptySessions = new Map();
-let ptyIdCounter = 0;
+const running = new Map();
+let procId = 0;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -18,7 +18,7 @@ function createWindow() {
     backgroundColor: '#0b0f14',
     title: 'Finch Code',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -33,11 +33,10 @@ function createWindow() {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
-    if (isDev && process.argv.includes('--devtools')) mainWindow.webContents.openDevTools({ mode: 'detach' });
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
 
@@ -76,11 +75,27 @@ function buildMenu() {
       ],
     },
     {
+      label: 'Terminal',
+      submenu: [
+        { label: 'Toggle Terminal', accelerator: 'CmdOrCtrl+`', click: () => mainWindow && mainWindow.webContents.send('menu:toggle-terminal') },
+      ],
+    },
+    {
       label: 'Help',
       submenu: [
         { label: 'Finch Code Website', click: () => shell.openExternal('https://finchcode.surge.sh') },
-        { label: 'GitHub Repository', click: () => shell.openExternal('https://github.com/finch-devsoft/finch-code') },
+        { label: 'Documentation', click: () => shell.openExternal('https://github.com/finch-devsoft/finch-code#readme') },
         { label: 'Report an Issue', click: () => shell.openExternal('https://github.com/finch-devsoft/finch-code/issues') },
+        { type: 'separator' },
+        { label: 'About Finch Code', click: () => {
+          const { dialog: d } = require('electron');
+          d.showMessageBox(mainWindow, {
+            type: 'info',
+            title: 'About Finch Code',
+            message: 'Finch Code',
+            detail: 'Version 1.0.0\n\nA fast, AI-native IDE by Finch Developer Software.\n\nFree forever for personal, educational, and commercial use.\n\n© 2026 Finch Developer Software. All rights reserved.',
+          });
+        }}
       ],
     },
   ];
@@ -95,9 +110,7 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 // ---------- Dialogs / FS ----------
 ipcMain.handle('dialog:openFolder', async () => {
@@ -112,20 +125,14 @@ ipcMain.handle('dialog:openFile', async () => {
   return res.filePaths[0];
 });
 
+const IGNORE = new Set(['node_modules', '.git', 'dist', '.cache', '.next', '__pycache__', '.DS_Store', '.idea', '.vscode']);
+
 function safeReadDir(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const ignore = new Set(['node_modules', '.git', 'dist', '.cache', '.next', '__pycache__', '.DS_Store']);
   return entries
-    .filter(e => !ignore.has(e.name))
-    .map(e => ({
-      name: e.name,
-      path: path.join(dir, e.name),
-      type: e.isDirectory() ? 'dir' : 'file',
-    }))
-    .sort((a, b) => {
-      if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
-      return a.name.localeCompare(b.name);
-    });
+    .filter(e => !IGNORE.has(e.name))
+    .map(e => ({ name: e.name, path: path.join(dir, e.name), type: e.isDirectory() ? 'dir' : 'file' }))
+    .sort((a, b) => (a.type !== b.type ? (a.type === 'dir' ? -1 : 1) : a.name.localeCompare(b.name)));
 }
 
 ipcMain.handle('fs:readDir', async (_e, dirPath) => {
@@ -143,33 +150,28 @@ ipcMain.handle('fs:readFile', async (_e, filePath) => {
 });
 
 ipcMain.handle('fs:writeFile', async (_e, filePath, content) => {
-  try {
-    fs.writeFileSync(filePath, content, 'utf8');
-    return { ok: true };
-  } catch (err) { return { ok: false, error: err.message }; }
+  try { fs.writeFileSync(filePath, content, 'utf8'); return { ok: true }; }
+  catch (err) { return { ok: false, error: err.message }; }
 });
 
 ipcMain.handle('fs:getHome', async () => os.homedir());
 ipcMain.handle('fs:platform', async () => process.platform);
 
 ipcMain.handle('fs:stat', async (_e, p) => {
-  try {
-    const s = fs.statSync(p);
-    return { ok: true, isDir: s.isDirectory(), isFile: s.isFile(), size: s.size };
-  } catch (err) { return { ok: false, error: err.message }; }
+  try { const s = fs.statSync(p); return { ok: true, isDir: s.isDirectory(), isFile: s.isFile(), size: s.size }; }
+  catch (err) { return { ok: false, error: err.message }; }
 });
 
-// ---------- Terminal (simple child_process fallback) ----------
-// Uses a plain shell process for portability (node-pty optional).
-ipcMain.handle('term:create', async (_e, cwd) => {
-  const id = ++ptyIdCounter;
-  const shellPath = process.env.SHELL || (process.platform === 'win32' ? 'powershell.exe' : '/bin/bash');
-  const proc = spawn(shellPath, [], {
+// ---------- Terminal (one-shot command exec, streaming) ----------
+ipcMain.handle('term:exec', async (_e, { cmd, cwd }) => {
+  const id = ++procId;
+  const shellPath = process.platform === 'win32' ? 'powershell.exe' : (process.env.SHELL || '/bin/bash');
+  const args = process.platform === 'win32' ? ['-Command', cmd] : ['-lc', cmd];
+  const proc = spawn(shellPath, args, {
     cwd: cwd || os.homedir(),
     env: { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor' },
-    stdio: ['pipe', 'pipe', 'pipe'],
   });
-  ptySessions.set(id, proc);
+  running.set(id, proc);
 
   const send = (channel, data) => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, { id, data });
@@ -177,29 +179,19 @@ ipcMain.handle('term:create', async (_e, cwd) => {
   proc.stdout.on('data', d => send('term:data', d.toString('utf8')));
   proc.stderr.on('data', d => send('term:data', d.toString('utf8')));
   proc.on('close', (code) => {
-    send('term:exit', String(code));
-    ptySessions.delete(id);
+    send('term:exit', String(code ?? 0));
+    running.delete(id);
   });
-  // send initial prompt hint
-  setTimeout(() => send('term:data', ''), 50);
+  proc.on('error', (err) => {
+    send('term:data', `\n${err.message}\n`);
+    send('term:exit', '1');
+    running.delete(id);
+  });
   return { id };
 });
 
-ipcMain.handle('term:write', async (_e, { id, data }) => {
-  const proc = ptySessions.get(id);
-  if (proc && proc.stdin && !proc.killed) {
-    try { proc.stdin.write(data); } catch (_) {}
-  }
-  return { ok: true };
-});
-
-ipcMain.handle('term:resize', async () => ({ ok: true })); // no-op for basic shell
-
 ipcMain.handle('term:kill', async (_e, { id }) => {
-  const proc = ptySessions.get(id);
-  if (proc) {
-    try { proc.kill(); } catch (_) {}
-    ptySessions.delete(id);
-  }
+  const proc = running.get(id);
+  if (proc) { try { proc.kill(); } catch (_) {} running.delete(id); }
   return { ok: true };
 });

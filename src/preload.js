@@ -14,24 +14,15 @@ contextBridge.exposeInMainWorld('finch', {
     stat: (p) => ipcRenderer.invoke('fs:stat', p),
   },
   term: {
-    create: (cwd) => ipcRenderer.invoke('term:create', cwd),
-    write: (id, data) => ipcRenderer.invoke('term:write', { id, data }),
-    resize: (id, cols, rows) => ipcRenderer.invoke('term:resize', { id, cols, rows }),
+    exec: (cmd, cwd) => ipcRenderer.invoke('term:exec', { cmd, cwd }),
     kill: (id) => ipcRenderer.invoke('term:kill', { id }),
-    onData: (cb) => {
-      const handler = (_e, payload) => cb(payload);
-      ipcRenderer.on('term:data', handler);
-      return () => ipcRenderer.removeListener('term:data', handler);
-    },
-    onExit: (cb) => {
-      const handler = (_e, payload) => cb(payload);
-      ipcRenderer.on('term:exit', handler);
-      return () => ipcRenderer.removeListener('term:exit', handler);
-    },
+    onData: (cb) => { const h = (_e, payload) => cb(payload); ipcRenderer.on('term:data', h); return () => ipcRenderer.removeListener('term:data', h); },
+    onExit: (cb) => { const h = (_e, payload) => cb(payload); ipcRenderer.on('term:exit', h); return () => ipcRenderer.removeListener('term:exit', h); },
   },
   menu: {
     onOpenFolder: (cb) => { const h = () => cb(); ipcRenderer.on('menu:open-folder', h); return () => ipcRenderer.removeListener('menu:open-folder', h); },
     onOpenFile: (cb) => { const h = () => cb(); ipcRenderer.on('menu:open-file', h); return () => ipcRenderer.removeListener('menu:open-file', h); },
     onSave: (cb) => { const h = () => cb(); ipcRenderer.on('menu:save', h); return () => ipcRenderer.removeListener('menu:save', h); },
+    onToggleTerminal: (cb) => { const h = () => cb(); ipcRenderer.on('menu:toggle-terminal', h); return () => ipcRenderer.removeListener('menu:toggle-terminal', h); },
   },
 });

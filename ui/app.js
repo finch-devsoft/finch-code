@@ -66,25 +66,6 @@
     $('#status-branch-name').textContent = dir ? (dir.split(/[\\/]/).pop() || 'workspace') : 'no repo';
   }
 
-  async function refreshTree() {
-    const tree = $('#file-tree');
-    if (!state.workspace) {
-      tree.innerHTML = '<div class="empty-tree"><p>Open a folder to start working.</p><button class="btn-primary-small" id="btn-open-folder-2">Open Folder</button></div>';
-      $('#btn-open-folder-2').addEventListener('click', openFolder);
-      return;
-    }
-    tree.innerHTML = '<div class="empty-tree"><p class="muted-note">Loading...</p></div>';
-    const root = await readDirTree(state.workspace, 0);
-    tree.innerHTML = '';
-    if (!root || root.length === 0) {
-      tree.innerHTML = '<div class="empty-tree"><p class="muted-note">This folder is empty.</p></div>';
-      return;
-    }
-    const frag = document.createDocumentFragment();
-    renderEntries(root, frag, 0);
-    tree.appendChild(frag);
-  }
-
 
   function renderEntries(entries, parent, depth) {
     entries.forEach(entry => {
@@ -412,6 +393,7 @@
   // ---------- Terminal ----------
   const termOut = $('#terminal-output');
   const termInput = $('#terminal-input');
+  let activeProc = null;
 
   function termPrint(text, cls) {
     const span = document.createElement('span');
@@ -420,17 +402,7 @@
     termOut.appendChild(span);
     termOut.scrollTop = termOut.scrollHeight;
   }
-  function termPrintln(text, cls) {
-    termPrint(text + '\n', cls);
-  }
-
-  async function ensureTerm() {
-    if (!window.finch || state.termId) return;
-    const res = await window.finch.term.create(state.termCwd || state.workspace || undefined);
-    if (res && res.id) {
-      state.termId = res.id;
-    }
-  }
+  function termPrintln(text, cls) { termPrint(text + '\n', cls); }
 
   async function runTerminalCommand(cmd) {
     const command = cmd.trim();
@@ -440,7 +412,6 @@
       termPrintln('Terminal is only available in the Finch Code desktop app.', 'term-dim');
       return;
     }
-    // handle a few built-ins locally
     if (command === 'clear') { termOut.innerHTML = ''; return; }
     if (command === 'help') {
       termPrintln('Finch Code terminal — runs your system shell commands.', 'term-dim');
@@ -448,32 +419,35 @@
       return;
     }
     if (command === 'about') {
-      termPrintln('Finch Code v1.0.0 — by Finch Developer Software', 'term-dim');
+      termPrintln('Finch Code v1.0.0 — by Finch Developer Software (https://finchcode.surge.sh)', 'term-dim');
       return;
     }
 
-    // use shell via node side for consistent output capture
-    await ensureTerm();
-    if (state.termId) {
-      // send command to persistent shell
-      window.finch.term.write(state.termId, command + '\n');
-      return;
+    try {
+      const cwd = state.workspace || (await window.finch.getHome());
+      const res = await window.finch.term.exec(command, cwd);
+      if (res && res.id) {
+        activeProc = res.id;
+        termInput.disabled = true;
+        termInput.placeholder = 'Running...';
+      }
+    } catch (err) {
+      termPrintln(String(err && err.message ? err.message : err), 'term-err');
     }
   }
 
-  // Basic fallback: run command via one-shot spawn if pty not available
-  // (the main process terminal uses spawn which streams; this is fine)
-
   if (window.finch && window.finch.term) {
     window.finch.term.onData(({ id, data }) => {
-      if (id !== state.termId) return;
-      // print raw data
+      if (activeProc && id !== activeProc) return;
       termPrint(data);
     });
     window.finch.term.onExit(({ id, data }) => {
-      if (id !== state.termId) return;
-      termPrintln(`\n[process exited ${data}]`, 'term-dim');
-      state.termId = null;
+      if (activeProc && id !== activeProc) return;
+      if (String(data) !== '0') termPrintln(`[exit ${data}]`, 'term-dim');
+      activeProc = null;
+      termInput.disabled = false;
+      termInput.placeholder = 'Run a command...';
+      termInput.focus();
     });
   }
 
@@ -482,6 +456,9 @@
       const cmd = termInput.value;
       termInput.value = '';
       runTerminalCommand(cmd);
+    }
+    if (e.key === 'c' && e.ctrlKey && activeProc && window.finch) {
+      window.finch.term.kill(activeProc);
     }
   });
 
@@ -497,8 +474,7 @@
       $('#terminal-panel').classList.toggle('collapsed');
       if (!$('#terminal-panel').classList.contains('collapsed')) termInput.focus();
     }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o' && !e.shiftKey) {
-      // Let menu handle on electron; in browser prevent default
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'o') {
       if (!window.finch) { e.preventDefault(); openFolder(); }
     }
   });
