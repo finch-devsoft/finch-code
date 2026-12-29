@@ -19,7 +19,7 @@ linux:
     - tar.gz
     - deb
   category: Development
-  icon: assets/icon.png
+  icon: assets/icon-512.png
   executableName: finch-code
   artifactName: "finch-code-${version}-linux-${arch}.${ext}"
   synopsis: AI-native integrated development environment
@@ -34,7 +34,7 @@ mac:
     - dmg
     - zip
   category: public.app-category.developer-tools
-  icon: assets/icon.png
+  icon: assets/icon-512.png
   artifactName: "finch-code-${version}-mac-${arch}.${ext}"
   hardenedRuntime: true
   gatekeeperAssess: false
@@ -43,7 +43,7 @@ win:
   target:
     - nsis
     - zip
-  icon: assets/icon.png
+  icon: assets/icon-512.png
   artifactName: "finch-code-${version}-win-${arch}.${ext}"
 nsis:
   oneClick: false
