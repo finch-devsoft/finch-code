@@ -625,6 +625,17 @@
     window.finch.menu.onOpenFolder(() => openFolder());
     window.finch.menu.onOpenFile(() => openFileDialog());
     window.finch.menu.onSave(() => saveActiveFile());
+    if (window.finch.menu.onToggleTerminal) window.finch.menu.onToggleTerminal(() => $('#terminal-panel').classList.toggle('collapsed'));
+  }
+  if (window.finch && window.finch.app && window.finch.app.onOpenPath) {
+    window.finch.app.onOpenPath(async (p) => {
+      if (!p) return;
+      try {
+        const st = await window.finch.fs.stat(p);
+        if (st && st.ok && st.isDir) { await loadWorkspace(p); }
+        else if (st && st.ok && st.isFile) { await openFile(p); const dir = p.split(/[\\/]/).slice(0,-1).join('/'); if (dir) await loadWorkspace(dir); }
+      } catch (_) {}
+    });
   }
 
   // ---------- Toast ----------

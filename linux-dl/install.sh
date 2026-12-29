@@ -3,6 +3,9 @@ set -euo pipefail
 
 # Finch Code Linux installer
 # Usage: curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux-dl/install.sh | bash
+#
+# Supported: Ubuntu, Debian, and most Linux distros (x64 / ARM64)
+# NOT supported: Red Hat-based distros (RHEL, Fedora, CentOS, Rocky, AlmaLinux) are unsupported.
 
 REPO="finch-devsoft/finch-code"
 APP="finch-code"
@@ -25,6 +28,19 @@ if [ "$OS" != "Linux" ]; then
   err "This installer supports Linux only (detected: $OS)."
   err "For macOS/Windows downloads, visit: https://github.com/$REPO/releases"
   exit 1
+fi
+
+# Explicitly block Red Hat-based distros
+if [ -f /etc/os-release ]; then
+  . /etc/os-release
+  ID_LIKE_LOWER="$(echo "${ID_LIKE:-} ${ID:-}" | tr '[:upper:]' '[:lower:]')"
+  if echo "$ID_LIKE_LOWER" | grep -Eq '(rhel|fedora|centos|rocky|almalinux|redhat)'; then
+    err "Unsupported Linux distribution detected: ${PRETTY_NAME:-$ID}"
+    err "Red Hat-based distros (RHEL, Fedora, CentOS, Rocky, AlmaLinux) are not supported by Finch Code."
+    err "Supported Linux options: Ubuntu, Debian, and most non-Red-Hat distros."
+    err "You can still try a manual tar.gz/AppImage download from: https://github.com/$REPO/releases (not supported)."
+    exit 1
+  fi
 fi
 
 case "$ARCH" in
@@ -114,7 +130,12 @@ DESK
 
 say "Finch Code installed."
 echo
+# Install Finch CLI
+curl -fsSL "https://raw.githubusercontent.com/$REPO/main/bin/finch" -o "$BIN_DIR/finch" 2>/dev/null || true
+chmod +x "$BIN_DIR/finch" 2>/dev/null || true
+
 say "Run it with: finch-code"
+say "CLI: finch .   (open a folder/file from terminal)"
 if ! echo ":$PATH:" | grep -q ":$BIN_DIR:"; then
   echo
   err "Note: $BIN_DIR is not on your PATH."
@@ -123,3 +144,4 @@ if ! echo ":$PATH:" | grep -q ":$BIN_DIR:"; then
 fi
 echo
 say "Docs & releases: https://github.com/$REPO"
+say "Note: Red Hat-based distros (RHEL/Fedora/CentOS/Rocky/Alma) are not supported."

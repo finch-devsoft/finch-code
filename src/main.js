@@ -8,6 +8,18 @@ const isDev = !app.isPackaged;
 let mainWindow = null;
 const running = new Map();
 let procId = 0;
+let pendingOpenPath = null;
+
+function getArgPath() {
+  const args = process.argv.slice(app.isPackaged ? 1 : 2);
+  // ignore electron/dev flags
+  const candidate = args.find(a => a && !a.startsWith('-') && a !== '.' && a !== '..');
+  const dot = args.find(a => a === '.' || a === '..');
+  const pick = candidate || dot;
+  if (!pick) return null;
+  try { return path.resolve(process.cwd(), pick); } catch { return null; }
+}
+
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -33,6 +45,10 @@ function createWindow() {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
+    const argPath = getArgPath();
+    if (argPath && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('app:open-path', argPath);
+    }
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {

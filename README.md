@@ -1,63 +1,106 @@
 # Finch Code
 
-**A fast, AI-native integrated development environment built for modern software engineering—completely free forever.**
+**A fast, AI-native integrated development environment built for modern software engineering — completely free forever.**
 
-Developed by **Finch Developer Software**, Finch Code combines deep artificial intelligence workflows with broad multi-language support and native performance across every major desktop platform.
+Developed by **Finch Developer Software**, Finch Code combines AI-assisted workflows with broad multi-language support and native performance across desktop platforms.
+
+- **Website:** https://finchcode.surge.sh
+- **Releases:** https://github.com/finch-devsoft/finch-code/releases
 
 ---
 
 ## Key Features
 
-* **AI-Native Workflow:** Built from the ground up with intelligent code completion, context-aware refactoring, natural language debugging, and automated test generation.
-* **Multi-Language Support:** First-class syntax highlighting, IntelliSense, linting, and debugging for Python, JavaScript/TypeScript, Rust, C/C++, Go, Java, C#, HTML/CSS, SQL, and dozens more.
-* **Cross-Platform Performance:** Native builds engineered for low memory overhead and fast startup times on all major operating systems and CPU architectures.
-* **Built-In Developer Tools:** Integrated terminal, visual Git source control, REST client, and extensible plugin architecture right out of the box.
-* **Free Forever:** 100% free for personal, educational, and commercial use with no hidden paywalls or enterprise seat restrictions.
+* **AI-Native Workflow:** Inline assistance, chat, refactoring help, and bring-your-own model/provider (local or cloud).
+* **Multi-Language Support:** Syntax-friendly editing for Python, JavaScript/TypeScript, Rust, C/C++, Go, Java, C#, HTML/CSS, SQL, and more.
+* **Cross-Platform:** Native desktop builds for macOS, Windows, and Linux.
+* **Built-In Developer Tools:** File explorer, tabbed editor, integrated terminal, and command palette/menu actions.
+* **Finch CLI:** Open files/folders in Finch Code from your terminal with `finch`.
+* **Raspberry Pi Mode:** Lightweight ARM64 installer/launcher recommended for Ubuntu and Raspberry Pi OS on Raspberry Pi 4/5.
+* **Free Forever:** 100% free for personal, educational, and commercial use.
 
 ---
 
 ## Supported Platforms & Architectures
 
-Finch Code provides dedicated native installers for all major desktop environments:
+| Operating System | Supported Architectures | Status |
+| :--- | :--- | :--- |
+| **macOS** | Apple Silicon (`arm64` — M1/M2/M3/M4+) & Intel (`x64`) | Supported |
+| **Windows** | `x64` (64-bit) & `arm64` | Supported |
+| **Linux** | `x86_64` (`x64`) & `aarch64` (`arm64`) | Supported (Red Hat-based distros **not supported**) |
+| **Raspberry Pi 4/5** | `aarch64` (64-bit Ubuntu / Raspberry Pi OS) | Supported (lightweight mode) |
 
-| Operating System | Supported Architectures |
-| :--- | :--- |
-| **macOS** | Apple Silicon (`arm64` — M1, M2, M3, M4+) & Intel (`x64`) |
-| **Windows** | `x64` (64-bit) & `arm64` |
-| **Linux** | `x86_64` (`x64`) & `aarch64` (`arm64`) |
+> **Linux note:** Red Hat-based distros (RHEL, Fedora, CentOS, Rocky Linux, AlmaLinux) are **not supported**.
 
 ---
 
 ## Installation
 
-### Linux (quick install)
+### Linux (Ubuntu/Debian/most distros)
 
-Install the latest Linux release (auto-detects x64 / ARM64) with:
+Install the latest Linux release (auto-detects x64 / ARM64):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux-dl/install.sh | bash
 ```
 
-You can also download a `.AppImage`, `.tar.gz`, or package from the [Releases](https://github.com/finch-devsoft/finch-code/releases) page.
+Manual downloads: [Releases](https://github.com/finch-devsoft/finch-code/releases/latest) (`.AppImage`, `.tar.gz`, `.deb`)
 
-### macOS
+**Not supported:** Red Hat-based distros (RHEL, Fedora, CentOS, Rocky, AlmaLinux).
 
-1. Download the macOS installer (`.dmg`) for Apple Silicon or Intel from [Releases](https://github.com/finch-devsoft/finch-code/releases).
-2. Open the `.dmg` and drag **Finch Code** into your `Applications` folder.
+### Raspberry Pi 4 / 5 (Ubuntu or Raspberry Pi OS, 64-bit) — Lightweight
 
-### Windows
+Recommended lightweight installer for Raspberry Pi 5 and Raspberry Pi 4:
 
-1. Download the Windows installer (`.exe` / `.msi`) for x64 or ARM64 from [Releases](https://github.com/finch-devsoft/finch-code/releases).
-2. Run the installer and follow the setup wizard.
+```bash
+curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/rpi/install.sh | bash
+```
+
+This installs the ARM64 build and launches with Pi-friendly lightweight flags by default.
+
+### macOS (Apple Silicon & Intel)
+
+Install via script:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/mac-dl/install.sh | bash
+```
+
+Or download the latest `.dmg` / `.zip` from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest) and drag **Finch Code** to **Applications**.
+
+### Windows (x64 & ARM64)
+
+Install via PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/finch-devsoft/finch-code/main/windows-dl/install.ps1 | iex
+```
+
+Or download the latest Windows installer (`.exe`) / zip from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest).
+
+---
+
+## Finch Code CLI
+
+Finch Code includes a CLI (`finch`) so you can open projects from the terminal.
+
+```bash
+finch .                  # open current folder
+finch ~/my-project       # open a folder
+finch README.md          # open a file
+finch --help
+```
+
+The Linux and Raspberry Pi installers install the CLI automatically. On macOS the installer also installs the CLI to `~/.local/bin/finch`.
 
 ---
 
 ## Getting Started
 
-1. **Launch Finch Code** and select your preferred color theme and keybindings.
-2. **Configure Your AI Provider:** Open **Settings > AI Assistant** to connect your preferred local models or cloud API keys.
-3. **Open a Project:** Use `Ctrl+O` (Windows/Linux) or `Cmd+O` (macOS) to open a folder or clone a repository directly from the integrated Git panel.
-4. **Start Coding:** Press `Ctrl+I` / `Cmd+I` anywhere in the editor to invoke inline AI assistance.
+1. **Launch Finch Code** (or run `finch .` from a project folder).
+2. **Open a Folder:** Use `Ctrl+O` (Windows/Linux) or `Cmd+O` (macOS), or `finch <path>`.
+3. **Configure AI (optional):** Open **Settings** to connect your preferred local model or API provider.
+4. **Code:** Edit files, use the built-in terminal, and ask Finch AI for help.
 
 ---
 

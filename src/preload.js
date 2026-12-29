@@ -25,4 +25,7 @@ contextBridge.exposeInMainWorld('finch', {
     onSave: (cb) => { const h = () => cb(); ipcRenderer.on('menu:save', h); return () => ipcRenderer.removeListener('menu:save', h); },
     onToggleTerminal: (cb) => { const h = () => cb(); ipcRenderer.on('menu:toggle-terminal', h); return () => ipcRenderer.removeListener('menu:toggle-terminal', h); },
   },
+  app: {
+    onOpenPath: (cb) => { const h = (_e, p) => cb(p); ipcRenderer.on('app:open-path', h); return () => ipcRenderer.removeListener('app:open-path', h); },
+  },
 });
