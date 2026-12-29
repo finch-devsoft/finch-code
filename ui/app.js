@@ -415,16 +415,41 @@
     if (command === 'clear') { termOut.innerHTML = ''; return; }
     if (command === 'help') {
       termPrintln('Finch Code terminal — runs your system shell commands.', 'term-dim');
-      termPrintln('Built-ins: clear, help, about', 'term-dim');
+      termPrintln('Built-ins: clear, help, about, cd', 'term-dim');
       return;
     }
     if (command === 'about') {
       termPrintln('Finch Code v1.0.0 — by Finch Developer Software (https://finchcode.surge.sh)', 'term-dim');
       return;
     }
+    if (command === 'cd' || command.startsWith('cd ')) {
+      const target = command.slice(2).trim() || (await window.finch.getHome());
+      // resolve relative to termCwd
+      try {
+        const base = state.termCwd || state.workspace || (await window.finch.getHome());
+        // use the shell to resolve path cleanly
+        const probe = await window.finch.term.exec(`cd ${JSON.stringify(target)} && pwd`, base);
+        // we'll handle via normal exec result; set termCwd optimistically
+        // but easier: just run it as command and also update after. Simpler approach:
+      } catch (_) {}
+      // simple client-side resolve for common cases
+      let next = target;
+      const base = state.termCwd || state.workspace || (await window.finch.getHome());
+      if (next === '~') next = await window.finch.getHome();
+      if (!next.startsWith('/')) next = base.replace(/\/$/, '') + '/' + next;
+      // normalize .. and .
+      const parts = next.split('/').filter(Boolean);
+      const stack = [];
+      for (const part of parts) { if (part === '.') continue; if (part === '..') stack.pop(); else stack.push(part); }
+      next = '/' + stack.join('/');
+      const st = await window.finch.fs.stat(next);
+      if (st && st.ok && st.isDir) { state.termCwd = next; termPrintln(next, 'term-dim'); }
+      else { termPrintln(`cd: no such directory: ${target}`, 'term-err'); }
+      return;
+    }
 
     try {
-      const cwd = state.workspace || (await window.finch.getHome());
+      const cwd = state.termCwd || state.workspace || (await window.finch.getHome());
       const res = await window.finch.term.exec(command, cwd);
       if (res && res.id) {
         activeProc = res.id;
