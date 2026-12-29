@@ -22,7 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - run: npm install
       - name: Build Linux ${{ matrix.arch }}
         run: npx electron-builder --linux AppImage tar.gz deb --${{ matrix.arch }} --publish never
@@ -49,7 +48,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - run: npm install
       - name: Build macOS ${{ matrix.arch }}
         run: npx electron-builder --mac dmg zip --${{ matrix.arch }} --publish never
@@ -78,7 +76,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - run: npm install
       - name: Build Windows ${{ matrix.arch }}
         run: npx electron-builder --win nsis zip --${{ matrix.arch }} --publish never
