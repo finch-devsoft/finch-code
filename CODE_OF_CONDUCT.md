@@ -29,7 +29,7 @@ This Code of Conduct applies within all official Finch Code project spaces (incl
 ## 4. Enforcement & Reporting
 Community leaders and maintainers at **Finch Developer Software** are responsible for clarifying and enforcing our standards of acceptable behavior and will take appropriate and fair corrective action in response to any behavior that they deem inappropriate, threatening, offensive, or harmful.
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the Finch Developer Software team at **[conduct@example.com]** (replace with your official contact email). 
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the Finch Developer Software team at **[greenhenry441@gmail.com]** (replace with your official contact email). 
 
 * All complaints will be reviewed and investigated promptly and fairly.
 * All community leaders are obligated to respect the privacy and security of the reporter of any incident.
