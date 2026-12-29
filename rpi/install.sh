@@ -28,6 +28,19 @@ ARCH="$(uname -m)"
 if [ "$OS" != "Linux" ]; then
   err "This installer is for Linux only (detected: $OS)."; exit 1; fi
 
+# Raspberry Pi / ARM64 requirements
+if command -v ldd >/dev/null 2>&1; then
+  GLIBC_VER="$(ldd --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+' | tail -n1 || true)"
+  if [ -n "$GLIBC_VER" ]; then
+    GLIBC_MAJOR="${GLIBC_VER%%.*}"; GLIBC_MINOR="${GLIBC_VER#*.}"
+    if [ "${GLIBC_MAJOR:-0}" -lt 2 ] || { [ "${GLIBC_MAJOR:-0}" -eq 2 ] && [ "${GLIBC_MINOR:-0}" -lt 28 ]; }; then
+      err "Unsupported or too-old glibc version: $GLIBC_VER (glibc 2.28+ required)."
+      err "Use Ubuntu 20.04+ (64-bit) or Raspberry Pi OS / Debian 11+ (64-bit)."
+      exit 1
+    fi
+  fi
+fi
+
 case "$ARCH" in
   aarch64|arm64) ARCH_LABEL="arm64" ;;
   armv7l|armhf)

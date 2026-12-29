@@ -30,6 +30,19 @@ if [ "$OS" != "Linux" ]; then
   exit 1
 fi
 
+# Basic glibc check (Electron requires reasonably modern glibc; best-effort)
+if command -v ldd >/dev/null 2>&1; then
+  GLIBC_VER="$(ldd --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\.[0-9]+' | tail -n1 || true)"
+  if [ -n "$GLIBC_VER" ]; then
+    GLIBC_MAJOR="${GLIBC_VER%%.*}"; GLIBC_MINOR="${GLIBC_VER#*.}"
+    if [ "${GLIBC_MAJOR:-0}" -lt 2 ] || { [ "${GLIBC_MAJOR:-0}" -eq 2 ] && [ "${GLIBC_MINOR:-0}" -lt 28 ]; }; then
+      err "Unsupported or too-old glibc version: $GLIBC_VER (glibc 2.28+ required)."
+      err "Use a newer supported Linux distro release (Ubuntu 20.04+/Debian 10+ or equivalent)."
+      exit 1
+    fi
+  fi
+fi
+
 # Explicitly block Red Hat-based distros
 if [ -f /etc/os-release ]; then
   . /etc/os-release

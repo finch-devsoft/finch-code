@@ -12,7 +12,27 @@ $BinDir = "$env:LOCALAPPDATA\FinchCode\bin"
 function Say($msg) { Write-Host "[finch] $msg" -ForegroundColor DarkYellow }
 function Err($msg) { Write-Host "[finch] $msg" -ForegroundColor Red }
 
-$arch = if ($env:PROCESSOR_ARCHITECTURE -match "ARM64") { "arm64" } else { "x64" }
+# Requirements: Windows 10 (64-bit) version 1809+ / Windows 11, x64 or ARM64, PowerShell 5.1+, internet access.
+$os = [System.Environment]::OSVersion.Version
+$build = $os.Build
+$isWin10Plus = ($os.Major -eq 10 -and $os.Minor -ge 0)
+if (-not $isWin10Plus) {
+  Err "Unsupported Windows version. Finch Code requires Windows 10 (version 1809 / build 17763) or newer, or Windows 11."
+  exit 1
+}
+if ($os.Major -eq 10 -and $build -lt 17763) {
+  Err "Unsupported Windows build: $($os.Major).$($os.Minor).$build"
+  Err "Your Windows version must be Windows 10 version 1809 (build 17763) or newer, or Windows 11."
+  exit 1
+}
+
+$arch = if ($env:PROCESSOR_ARCHITECTURE -match "ARM64") { "arm64" } elseif ($env:PROCESSOR_ARCHITECTURE -match "64") { "x64" } else { "" }
+if (-not $arch) {
+  Err "Unsupported Windows architecture: $env:PROCESSOR_ARCHITECTURE"
+  Err "Finch Code requires 64-bit Windows (x64 or ARM64). 32-bit Windows is not supported."
+  exit 1
+}
+Say "Detected Windows $($os.Major).$($os.Minor) build $build ($arch)."
 Say "Detecting latest Finch Code release for Windows ($arch)..."
 
 try {

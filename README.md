@@ -21,16 +21,44 @@ Developed by **Finch Developer Software**, Finch Code combines AI-assisted workf
 
 ---
 
-## Supported Platforms & Architectures
+## System Requirements (All Platforms)
 
-| Operating System | Supported Architectures | Status |
-| :--- | :--- | :--- |
-| **macOS** | Apple Silicon (`arm64` — M1/M2/M3/M4+) & Intel (`x64`) | Supported |
-| **Windows** | `x64` (64-bit) & `arm64` | Supported |
-| **Linux** | `x86_64` (`x64`) & `aarch64` (`arm64`) | Supported (Red Hat-based distros **not supported**) |
-| **Raspberry Pi 4/5** | `aarch64` (64-bit Ubuntu / Raspberry Pi OS) | Supported (lightweight mode) |
+### macOS
+- **Minimum macOS version:** **macOS 12 Monterey (12.0) or newer** (your Mac must be at or above macOS 12.0).
+- **Recommended:** macOS 13 Ventura or newer.
+- **Supported architectures:** Apple Silicon (`arm64`, M1/M2/M3/M4+) and Intel (`x64`).
+- **RAM:** 4 GB minimum (8 GB+ recommended).
+- **Disk:** 500 MB free space for app + additional space for projects/caches.
+- **Other:** Internet connection for installer/downloads and optional AI provider APIs.
 
-> **Linux note:** Red Hat-based distros (RHEL, Fedora, CentOS, Rocky Linux, AlmaLinux) are **not supported**.
+### Windows
+- **Supported OS:** Windows 10 (64-bit), version 1809 (build 17763) or newer; Windows 11.
+- **Not supported:** Windows 7/8/8.1, Windows 10 older than 1809, 32-bit Windows.
+- **Supported architectures:** `x64` (64-bit) and `arm64` (Windows on ARM).
+- **RAM:** 4 GB minimum (8 GB+ recommended).
+- **Disk:** 500 MB free space for app + additional space for projects/caches.
+- **Other:** PowerShell 5.1+ for the install script, WebView2/runtime components as required by Electron on Windows, internet connection.
+
+### Linux (Desktop)
+- **Supported architectures:** `x86_64` (`x64`) and `aarch64` (`arm64`).
+- **Supported distros (officially supported):** Ubuntu, Debian, Linux Mint, Pop!_OS, Zorin OS, elementary OS, and other Ubuntu/Debian-based distros.
+- **May work (not officially supported, best-effort):** Arch/Manjaro, openSUSE, and other non-Red-Hat distros that meet library requirements.
+- **Not supported:** **Red Hat-based distros are NOT supported** (RHEL, Fedora, CentOS, Rocky Linux, AlmaLinux, Oracle Linux, Amazon Linux, etc.).
+- **Minimum OS/library baseline:** glibc **2.28+** and a modern 64-bit Linux userspace. Practical minimums: Ubuntu 20.04+, Debian 10+, or equivalent.
+- **Desktop requirements:** X11 or Wayland session, GTK-compatible desktop environment recommended.
+- **RAM:** 4 GB minimum (8 GB+ recommended).
+- **Disk:** 500 MB free space for app + additional space for projects/caches.
+- **Other:** `curl` and `tar` for the installer; internet connection.
+
+### Raspberry Pi (Lightweight mode)
+- **Supported hardware:** Raspberry Pi 4 and Raspberry Pi 5.
+- **Supported OS (recommended):** Ubuntu 64-bit (ARM64) 22.04+ or Raspberry Pi OS 64-bit (Debian 11/Bookworm-based or newer).
+- **Required architecture:** `aarch64` / ARM64 (64-bit OS only). **32-bit Raspberry Pi OS is not supported.**
+- **Not supported:** Red Hat-based distros on Pi.
+- **Minimum baseline:** glibc 2.28+, 4 GB RAM strongly recommended (8 GB preferred on Pi 5), 1 GB+ free disk.
+- **Graphics:** Works best with desktop session; Pi lightweight launcher uses safer Electron flags by default.
+
+> **Important Linux support note:** Red Hat-based distributions (RHEL, Fedora, CentOS, Rocky Linux, AlmaLinux) are **not supported** by Finch Code.
 
 ---
 
@@ -46,7 +74,8 @@ curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux
 
 Manual downloads: [Releases](https://github.com/finch-devsoft/finch-code/releases/latest) (`.AppImage`, `.tar.gz`, `.deb`)
 
-**Not supported:** Red Hat-based distros (RHEL, Fedora, CentOS, Rocky, AlmaLinux).
+**Supported:** Ubuntu 20.04+, Debian 10+, and Ubuntu/Debian-based distros (x64/ARM64, glibc 2.28+).  
+**Not supported:** Red Hat-based distros (RHEL, Fedora, CentOS, Rocky, AlmaLinux, Oracle Linux, Amazon Linux).
 
 ### Raspberry Pi 4 / 5 (Ubuntu or Raspberry Pi OS, 64-bit) — Lightweight
 
@@ -56,9 +85,11 @@ Recommended lightweight installer for Raspberry Pi 5 and Raspberry Pi 4:
 curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/rpi/install.sh | bash
 ```
 
-This installs the ARM64 build and launches with Pi-friendly lightweight flags by default.
+**Requirements:** Pi 4/5, 64-bit OS only (`aarch64`), Ubuntu 22.04+ or Raspberry Pi OS/Debian 11+ (64-bit), glibc 2.28+. 32-bit OS not supported. Red Hat-based distros not supported.
 
 ### macOS (Apple Silicon & Intel)
+
+**Your macOS version must be macOS 12 Monterey (12.0) or newer.** macOS 13+ recommended.
 
 Install via script:
 
@@ -66,9 +97,11 @@ Install via script:
 curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/mac-dl/install.sh | bash
 ```
 
-Or download the latest `.dmg` / `.zip` from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest) and drag **Finch Code** to **Applications**.
+Or download the latest macOS `.dmg` / `.zip` from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest) and drag **Finch Code** to **Applications**.
 
 ### Windows (x64 & ARM64)
+
+**Requires Windows 10 (64-bit, version 1809/build 17763) or newer, or Windows 11.** 32-bit Windows is not supported.
 
 Install via PowerShell:
 
@@ -76,7 +109,7 @@ Install via PowerShell:
 irm https://raw.githubusercontent.com/finch-devsoft/finch-code/main/windows-dl/install.ps1 | iex
 ```
 
-Or download the latest Windows installer (`.exe`) / zip from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest).
+Or download the latest Windows installer (`.exe`) / `.zip` from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest).
 
 ---
 

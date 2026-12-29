@@ -36,9 +36,10 @@ mac:
   category: public.app-category.developer-tools
   icon: assets/icon-512.png
   artifactName: "finch-code-${version}-mac-${arch}.${ext}"
-  hardenedRuntime: true
+  hardenedRuntime: false
   gatekeeperAssess: false
   darkModeSupport: true
+  minimumSystemVersion: "12.0.0"
 win:
   target:
     - nsis

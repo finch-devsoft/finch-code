@@ -25,10 +25,19 @@ if [ "$OS" != "Darwin" ]; then
   exit 1
 fi
 
+MACOS_VER="$(sw_vers -productVersion 2>/dev/null || echo 0)"
+MACOS_MAJOR="${MACOS_VER%%.*}"
+if [ "${MACOS_MAJOR:-0}" -lt 12 ]; then
+  err "Unsupported macOS version: ${MACOS_VER:-unknown}"
+  err "Your macOS version must be macOS 12 Monterey or newer (macOS 12+)."
+  err "Recommended: macOS 13 Ventura or newer."
+  exit 1
+fi
+
 case "$ARCH" in
   x86_64) ARCH_LABEL="x64" ;;
   arm64) ARCH_LABEL="arm64" ;;
-  *) err "Unsupported macOS architecture: $ARCH"; exit 1 ;;
+  *) err "Unsupported macOS architecture: $ARCH (supported: Apple Silicon arm64, Intel x64)"; exit 1 ;;
 esac
 
 say "Detecting latest Finch Code release for macOS ($ARCH_LABEL)..."

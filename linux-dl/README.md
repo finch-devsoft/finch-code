@@ -8,17 +8,27 @@ curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux
 
 This auto-detects your architecture (x64 / ARM64) and installs the latest release.
 
-## Supported
+## Supported distributions
+- Ubuntu 20.04+ (and Ubuntu-based: Linux Mint, Pop!_OS, Zorin OS, elementary OS)
+- Debian 10+
+- Other Debian/Ubuntu-based distros that meet the requirements below
 
-- Ubuntu, Debian, and most non-Red-Hat Linux distributions
-- Architectures: `x86_64` (x64) and `aarch64` (ARM64)
+## May work (best-effort, not officially supported)
+- Arch/Manjaro, openSUSE, and other non-Red-Hat distros with compatible libraries
 
 ## Not supported
+- **Red Hat-based distros are NOT supported**: RHEL, Fedora, CentOS, Rocky Linux, AlmaLinux, Oracle Linux, Amazon Linux.
 
-- **Red Hat-based distros are unsupported**: RHEL, Fedora, CentOS, Rocky Linux, AlmaLinux.
+## System requirements
+- Architecture: `x86_64` (x64) or `aarch64` (ARM64)
+- 64-bit Linux userspace
+- glibc 2.28+
+- 4 GB RAM minimum (8 GB+ recommended)
+- 500 MB free disk space (+ space for projects/caches)
+- X11 or Wayland desktop session (GTK-compatible desktop recommended)
+- `curl` and `tar` installed
 
 ## Raspberry Pi (lighter build/mode)
-
 For Raspberry Pi 4/5 on Ubuntu or Raspberry Pi OS (64-bit), use the Pi installer:
 
 ```bash
@@ -26,6 +36,5 @@ curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/rpi/i
 ```
 
 ## Manual download
-
 Download `.AppImage`, `.tar.gz`, or `.deb` from:
 https://github.com/finch-devsoft/finch-code/releases/latest
