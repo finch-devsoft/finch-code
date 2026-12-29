@@ -1,0 +1,31 @@
+{
+  "name": "finch-code",
+  "productName": "Finch Code",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finch Code — a fast, AI-native integrated development environment by Finch Developer Software.",
+  "main": "src/main.js",
+  "author": {
+    "name": "Finch Developer Software",
+    "email": "support@finchcode.dev"
+  },
+  "homepage": "https://finchcode.surge.sh",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check ui/app.js && node --check ui/terminal.js",
+    "pack": "electron-builder --dir",
+    "dist:linux-x64": "electron-builder --linux AppImage tar.gz --x64",
+    "dist:linux-arm64": "electron-builder --linux AppImage tar.gz --arm64",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "dist:win": "electron-builder --win nsis zip"
+  },
+  "devDependencies": {
+    "electron": "30.0.9",
+    "electron-builder": "24.13.3"
+  },
+  "dependencies": {
+    "node-pty": "1.0.0"
+  }
+}

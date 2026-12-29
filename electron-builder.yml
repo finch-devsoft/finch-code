@@ -1,0 +1,54 @@
+appId: dev.finch.code
+productName: Finch Code
+copyright: Copyright (c) 2026 Finch Developer Software
+asar: true
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - src/**/*
+  - ui/**/*
+  - assets/**/*
+  - package.json
+  - LICENSE.md
+extraMetadata:
+  main: src/main.js
+linux:
+  target:
+    - AppImage
+    - tar.gz
+    - deb
+  category: Development
+  icon: assets/icon.png
+  executableName: finch-code
+  artifactName: "finch-code-${version}-linux-${arch}.${ext}"
+  synopsis: AI-native integrated development environment
+  description: "Finch Code is a fast, AI-native IDE by Finch Developer Software."
+  desktop:
+    Name: Finch Code
+    Comment: AI-native IDE by Finch Developer Software
+    Categories: Development;IDE;TextEditor;
+    StartupWMClass: finch-code
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.developer-tools
+  icon: assets/icon.png
+  artifactName: "finch-code-${version}-mac-${arch}.${ext}"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  darkModeSupport: true
+win:
+  target:
+    - nsis
+    - zip
+  icon: assets/icon.png
+  artifactName: "finch-code-${version}-win-${arch}.${ext}"
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Finch Code
+publish: null
