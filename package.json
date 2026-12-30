@@ -28,6 +28,6 @@
   },
   "devDependencies": {
     "electron": "30.0.9",
-    "electron-builder": "24.13.3"
+    "electron-builder": "26.18.0"
   }
 }
