@@ -77,7 +77,7 @@ jobs:
           (cd release-assets && sha256sum * > ../sha256sums-tmp.txt) && mv sha256sums-tmp.txt release-assets/sha256sums-linux-${{ matrix.arch }}.txt
       - name: Upload workflow artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
           path: release-assets/
@@ -143,7 +143,7 @@ jobs:
           if command -v sha256sum >/dev/null 2>&1; then (cd release-assets && sha256sum * > ../sums-tmp.txt); else (cd release-assets && shasum -a 256 * > ../sums-tmp.txt); fi; mv sums-tmp.txt release-assets/sha256sums-mac-${{ matrix.arch }}.txt
       - name: Upload workflow artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mac-${{ matrix.arch }}
           path: release-assets/
@@ -205,7 +205,7 @@ jobs:
           (cd release-assets && sha256sum * > ../sums-tmp.txt) && mv sums-tmp.txt release-assets/sha256sums-win-${{ matrix.arch }}.txt
       - name: Upload workflow artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: win-${{ matrix.arch }}
           path: release-assets/
