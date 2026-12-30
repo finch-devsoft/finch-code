@@ -14,7 +14,10 @@
   };
 
   function loadSettings() {
-    try { return JSON.parse(localStorage.getItem('finch.settings') || '{}'); } catch { return {}; }
+    try {
+      const s = JSON.parse(localStorage.getItem('finch.settings') || '{}');
+      return Object.assign({ provider: 'builtin', model: 'finch-lite', wrap: 'off', tabsize: '2', endpoint: '', apikey: '' }, s);
+    } catch { return { provider: 'builtin', model: 'finch-lite', wrap: 'off', tabsize: '2', endpoint: '', apikey: '' }; }
   }
   function saveSettings(s) {
     state.settings = s;
@@ -23,9 +26,11 @@
   }
   function applySettings() {
     const s = state.settings || {};
-    const model = s.model && s.provider && s.provider !== 'none' ? s.model : null;
-    $('#ai-model-label').textContent = model ? `${s.provider}: ${model}` : 'No model connected';
-    $('#status-ai').textContent = model ? `Finch AI: ${model}` : 'Finch AI: Off';
+    let label = 'No model connected';
+    if (s.provider === 'builtin') label = 'Finch Lite (built-in, free)';
+    else if (s.provider && s.provider !== 'none' && s.model) label = `${s.provider}: ${s.model}`;
+    $('#ai-model-label').textContent = label;
+    $('#status-ai').textContent = s.provider === 'builtin' ? 'Finch AI: Lite' : (s.provider && s.provider !== 'none' && s.model ? `Finch AI: ${s.model}` : 'Finch AI: Off');
     const wrap = s.wrap === 'on' ? 'soft' : 'off';
     $('#code-editor').setAttribute('wrap', wrap);
     const tab = parseInt(s.tabsize || '2', 10);
@@ -193,7 +198,7 @@
   function langFromName(name) {
     const ext = (name.split('.').pop() || '').toLowerCase();
     const map = { js:'JavaScript', jsx:'JavaScript', ts:'TypeScript', tsx:'TypeScript', py:'Python', rs:'Rust', go:'Go', java:'Java', c:'C', cpp:'C++', h:'C/C++ Header', cs:'C#', html:'HTML', css:'CSS', scss:'SCSS', json:'JSON', md:'Markdown', yml:'YAML', yaml:'YAML', sh:'Shell', bash:'Shell', toml:'TOML', xml:'XML', sql:'SQL', rb:'Ruby', php:'PHP', swift:'Swift', kt:'Kotlin' };
-    return map[ext] || 'Plain Text';
+    map['tsx']='TypeScript'; map['jsx']='JavaScript'; map['vue']='Vue'; map['svelte']='Svelte'; map['lua']='Lua'; map['dart']='Dart'; map['scala']='Scala'; map['r']='R'; map['m']='Objective-C'; map['mm']='Objective-C++'; map['pl']='Perl'; map['pm']='Perl'; map['ex']='Elixir'; map['exs']='Elixir'; map['erl']='Erlang'; map['hs']='Haskell'; map['clj']='Clojure'; map['zig']='Zig'; map['nim']='Nim'; map['tf']='Terraform'; map['dockerfile']='Dockerfile'; return map[ext] || (name.toLowerCase()==='dockerfile' ? 'Dockerfile' : 'Plain Text');
   }
   // ---------- Files / Editor ----------
   async function openFile(filePath) {
@@ -488,11 +493,12 @@
   });
 
   $('#btn-term-clear').addEventListener('click', () => { termOut.innerHTML = ''; });
+  $('#btn-term-kill')?.addEventListener('click', () => { if (activeProc && window.finch) window.finch.term.kill(activeProc); });
   $('#btn-term-toggle').addEventListener('click', () => {
     $('#terminal-panel').classList.toggle('collapsed');
   });
 
-  // Global terminal toggle
+  // Global shortcuts
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === '`') {
       e.preventDefault();
@@ -501,6 +507,9 @@
     }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'o') {
       if (!window.finch) { e.preventDefault(); openFolder(); }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault(); openPalette();
     }
   });
   // ---------- Settings / AI ----------
@@ -512,10 +521,10 @@
 
   function openSettings() {
     const s = state.settings || {};
-    $('#setting-provider').value = s.provider || 'none';
+    $('#setting-provider').value = s.provider || 'builtin';
     $('#setting-endpoint').value = s.endpoint || '';
     $('#setting-apikey').value = s.apiKey || '';
-    $('#setting-model').value = s.model || '';
+    $('#setting-model').value = s.model || 'finch-lite';
     $('#setting-tabsize').value = s.tabsize || '2';
     $('#setting-wrap').value = s.wrap || 'off';
     settingsModal.classList.remove('hidden');
@@ -526,7 +535,7 @@
       provider: $('#setting-provider').value,
       endpoint: $('#setting-endpoint').value.trim(),
       apiKey: $('#setting-apikey').value.trim(),
-      model: $('#setting-model').value.trim(),
+      model: $('#setting-model').value.trim() || ($('#setting-provider').value === 'builtin' ? 'finch-lite' : ''),
       tabsize: $('#setting-tabsize').value,
       wrap: $('#setting-wrap').value,
     });
@@ -534,7 +543,6 @@
     flashStatus('Settings saved');
   });
 
-  // AI chat (basic: works when provider is configured as OpenAI-compatible or Ollama)
   function appendAiMessage(role, text) {
     const wrap = $('#ai-messages');
     const msg = document.createElement('div');
@@ -554,72 +562,212 @@
     return { msg, body, p };
   }
 
+  function getActiveContext() {
+    const f = activeFile();
+    if (!f) return { name: null, content: '', language: 'Plain Text' };
+    return { name: f.name, path: f.path, content: f.content || '', language: f.language || langFromName(f.name) };
+  }
+  function sampleForLanguage(lang) {
+    const l = (lang||'').toLowerCase();
+    if (l.includes('python')) return "def greet(name: str) -> str:\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Finch\"))";
+    if (l.includes('typescript')) return "export function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet('Finch'));";
+    if (l.includes('javascript')) return "export function greet(name) {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet('Finch'));";
+    if (l.includes('go')) return "package main\n\nimport \"fmt\"\n\nfunc greet(name string) string { return \"Hello, \" + name }\nfunc main() { fmt.Println(greet(\"Finch\")) }";
+    if (l.includes('rust')) return "fn greet(name: &str) -> String {\n    format!(\"Hello, {}!\", name)\n}\nfn main() { println!(\"{}\", greet(\"Finch\")); }";
+    if (l.includes('html')) return "<main>\n  <h1>Hello Finch</h1>\n  <p>Built with Finch Code.</p>\n</main>";
+    if (l.includes('css')) return ":root { --accent: #f28a2e; }\nbody { font-family: system-ui; background: #0b0f14; color: #eef2f7; }";
+    return "// Finch Code starter\nfunction greet(name) {\n  return `Hello, ${name}!`;\n}";
+  }
+  function autoFixText(text, name) {
+    let out = text.replace(/\r\n/g, '\n');
+    out = out.split('\n').map(l => l.replace(/[ \t]+$/,'')).join('\n');
+    if (out.length && !out.endsWith('\n')) out += '\n';
+    const ext = (name.split('.').pop()||'').toLowerCase();
+    if (["js","ts","jsx","tsx","json","css","scss","c","cpp","java","cs","go","rs","php","kt","swift"].includes(ext)) {
+      const openBrace = (out.match(/\{/g)||[]).length;
+      const closeBrace = (out.match(/\}/g)||[]).length;
+      if (openBrace > closeBrace) out += '}'.repeat(openBrace-closeBrace) + '\n';
+      const openBrack = (out.match(/\[/g)||[]).length;
+      const closeBrack = (out.match(/\]/g)||[]).length;
+      if (ext === 'json' && openBrack > closeBrack) out += ']'.repeat(openBrack-closeBrack) + '\n';
+    }
+    if (ext === 'py') {
+      out = out.replace(/\t/g, '    ');
+    }
+    return out;
+  }
+  function applyAiFix() {
+    const f = activeFile();
+    if (!f) { showToast('Open a file to auto-fix.'); return; }
+    const fixed = autoFixText(f.content, f.name);
+    if (fixed === f.content) { showToast('No simple fixes found.'); appendAiMessage('assistant','Auto Fix: no simple issues found in the current file.'); return; }
+    f.content = fixed;
+    $('#code-editor').value = fixed;
+    markDirty(); updateGutter(); updateCursorPos();
+    appendAiMessage('assistant', `Auto Fix applied to ${f.name}. Review the changes, then save.`);
+  }
+  function localAiReply(prompt) {
+    const p = prompt.toLowerCase();
+    const ctx = getActiveContext();
+    const code = ctx.content || '';
+    const lines = code.split('\n');
+    const defs = Array.from(code.matchAll(/\b(function|class|def|const|let|var|export|interface|type|fn|func)\s+([A-Za-z0-9_$-]+)/g)).slice(0,8).map(m=>m[2]);
+    if (/fix|syntax|format|clean/.test(p)) {
+      const fixed = autoFixText(code, ctx.name || '');
+      if (fixed !== code) { state._lastFix = fixed; return "I found simple formatting/syntax balance issues. I can apply an auto-fix now (use the Auto Fix button in AI panel or I can apply it if you click Auto Fix)."; }
+      return "I didn't find a simple auto-fix. Paste the exact error and I'll suggest a targeted patch.";
+    }
+    if (/explain/.test(p)) {
+      if (!code.trim()) return "Open a file first and I'll explain it.";
+      return `Finch Lite (built-in free): ${ctx.name} (${ctx.language}, ${lines.length} lines).\nDetected symbols: ${defs.join(', ') || 'none obvious'}.\n\nTip: ask “explain the function X”, “find bugs”, or “rewrite this to be cleaner”.`;
+    }
+    if (/bug|error|issue/.test(p)) {
+      const issues = [];
+      const braces = (code.match(/\{/g)||[]).length - (code.match(/\}/g)||[]).length;
+      const parens = (code.match(/\(/g)||[]).length - (code.match(/\)/g)||[]).length;
+      const brackets = (code.match(/\[/g)||[]).length - (code.match(/\]/g)||[]).length;
+      if (braces !== 0) issues.push(`Unbalanced braces (${braces > 0 ? '+'+braces : braces})`);
+      if (parens !== 0) issues.push(`Unbalanced parentheses (${parens > 0 ? '+'+parens : parens})`);
+      if (brackets !== 0) issues.push(`Unbalanced brackets (${brackets > 0 ? '+'+brackets : brackets})`);
+      if (/\bvar\b/.test(code) && /javascript|typescript/i.test(ctx.language)) issues.push('Uses `var` in JS/TS; consider `let`/`const`.');
+      if (/==[^=]/.test(code)) issues.push('Uses loose equality `==` (consider `===` where appropriate).');
+      if (!issues.length) return "No obvious quick static issues found by Finch Lite. Paste the runtime/compiler error for a precise fix.";
+      return `Finch Lite quick scan:\n- ${issues.join('\n- ')}\n\nYou can press Auto Fix for simple balance/format fixes.`;
+    }
+    if (/hello|hi|hey/.test(p)) return "Hey! I'm Finch Lite — a lightweight AI assistant built into Finch Code. I work offline for quick help, and you can switch to Ollama/OpenAI/Anthropic in Settings for stronger models.";
+    if (/write|make|create|snippet|function/.test(p)) return `Here's a quick starter for ${ctx.language}:\n\n${sampleForLanguage(ctx.language)}\n\nTell me what you want it to do and I'll adapt it.`;
+    return `Finch Lite (built-in, free) here. I can help with code in this workspace.\n\nTry:\n- "fix syntax"\n- "find bugs"\n- "explain this file"\n- "write a function that ..."\n\nCurrent file: ${ctx.name || 'none open'}`;
+  }
+
   async function sendAi() {
     const input = $('#ai-input');
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
     appendAiMessage('user', text);
-
     const s = state.settings || {};
-    if (!s.provider || s.provider === 'none' || !s.endpoint || !s.model) {
-      appendAiMessage('assistant', 'No AI provider configured. Open Settings (gear icon) and set a provider, endpoint, and model to enable Finch AI.');
+
+    if (!s.provider || s.provider === 'none') {
+      appendAiMessage('assistant', 'Finch AI is disabled. Choose "Finch Lite (built-in, free)" in Settings for the included local assistant.');
+      return;
+    }
+    if (s.provider === 'builtin') {
+      const reply = localAiReply(text);
+      appendAiMessage('assistant', reply);
       return;
     }
 
     const { p } = appendAiMessage('assistant', 'Thinking...');
-
     try {
       const file = activeFile();
-      const context = file ? `\n\nCurrent file (${file.name}):\n\`\`\`\n${file.content.slice(0, 6000)}\n\`\`\`` : '';
+      const context = file ? `\n\nCurrent file (${file.name}, ${file.language}):\n\`\`\`\n${file.content.slice(0, 8000)}\n\`\`\`` : '';
       let reply = '';
       if (s.provider === 'ollama') {
-        const url = s.endpoint.replace(/\/$/, '') + '/api/chat';
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: s.model, messages: [{ role: 'user', content: text + context }], stream: false })
-        });
+        const url = (s.endpoint || 'http://localhost:11434').replace(/\/$/, '') + '/api/chat';
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: s.model || 'llama3.2', messages: [{ role: 'user', content: text + context }], stream: false }) });
         const data = await res.json();
         reply = (data.message && data.message.content) || data.response || JSON.stringify(data);
       } else if (s.provider === 'anthropic') {
-        const url = s.endpoint.replace(/\/$/, '') + '/v1/messages';
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-          body: JSON.stringify({ model: s.model, max_tokens: 1024, messages: [{ role: 'user', content: text + context }] })
-        });
+        const url = (s.endpoint || 'https://api.anthropic.com').replace(/\/$/, '') + '/v1/messages';
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': s.apiKey || '', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: s.model || 'claude-3-5-haiku-latest', max_tokens: 1024, messages: [{ role: 'user', content: text + context }] }) });
         const data = await res.json();
         reply = (data.content && data.content[0] && data.content[0].text) || data.error?.message || JSON.stringify(data);
       } else {
-        // OpenAI-compatible
-        const url = s.endpoint.replace(/\/$/, '') + '/chat/completions';
+        const url = (s.endpoint || 'https://api.openai.com/v1').replace(/\/$/, '') + '/chat/completions';
         const headers = { 'Content-Type': 'application/json' };
         if (s.apiKey) headers['Authorization'] = `Bearer ${s.apiKey}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ model: s.model, messages: [{ role: 'user', content: text + context }], temperature: 0.2 })
-        });
+        const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ model: s.model || 'gpt-4o-mini', messages: [{ role: 'user', content: text + context }], temperature: 0.2 }) });
         const data = await res.json();
         reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || data.error?.message || JSON.stringify(data);
       }
       p.textContent = reply;
     } catch (err) {
-      p.textContent = 'Error: ' + (err.message || String(err)) + '. Check your provider settings and endpoint.';
+      p.textContent = 'Error: ' + (err.message || String(err)) + '. Check provider settings. You can also switch back to Finch Lite (built-in, free).';
     }
   }
 
   $('#ai-send').addEventListener('click', sendAi);
+  $('#ai-autofix')?.addEventListener('click', applyAiFix);
   $('#ai-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAi(); }
   });
+
+  // ---------- Command Palette ----------
+  const paletteModal = $('#palette-modal');
+  const paletteInput = $('#palette-input');
+  const paletteList = $('#palette-list');
+  const commands = [
+    {name:'Open Folder', run: openFolder},
+    {name:'Open File', run: openFileDialog},
+    {name:'Save File', run: saveActiveFile},
+    {name:'Toggle Terminal', run: ()=>$('#terminal-panel').classList.toggle('collapsed')},
+    {name:'Open Settings', run: openSettings},
+    {name:'Focus AI Chat', run: ()=>{ $$('.ab-btn[data-panel]').forEach(b=>b.classList.toggle('active', b.dataset.panel==='ai')); $$('.panel-view').forEach(v=>v.classList.add('hidden')); $('#panel-ai').classList.remove('hidden'); $('#ai-input').focus(); }},
+    {name:'Auto Fix Current File (Finch Lite)', run: applyAiFix},
+    {name:'Git: Status', run: ()=>$('#git-status').click()},
+    {name:'Git: Pull', run: ()=>$('#git-pull').click()},
+    {name:'Git: Push', run: ()=>$('#git-push').click()},
+  ];
+  function openPalette(){ paletteModal.classList.remove('hidden'); paletteInput.value=''; renderPalette(''); paletteInput.focus(); }
+  function closePalette(){ paletteModal.classList.add('hidden'); }
+  function renderPalette(filter){
+    const q=(filter||'').toLowerCase();
+    paletteList.innerHTML='';
+    commands.filter(c=>c.name.toLowerCase().includes(q)).forEach(c=>{
+      const b=document.createElement('button'); b.className='palette-item'; b.textContent=c.name;
+      b.onclick=()=>{ closePalette(); c.run(); };
+      paletteList.appendChild(b);
+    });
+  }
+  paletteInput?.addEventListener('input', e=>renderPalette(e.target.value));
+  $('#palette-close')?.addEventListener('click', closePalette);
+  paletteModal?.addEventListener('click', (e)=>{ if(e.target===paletteModal) closePalette(); });
 
   // ---------- Menus / wiring ----------
   $('#btn-open-folder').addEventListener('click', openFolder);
   $('#btn-refresh-tree').addEventListener('click', refreshTree);
   $('#welcome-open-folder').addEventListener('click', openFolder);
   $('#welcome-open-file').addEventListener('click', openFileDialog);
+
+  // Git panel actions (local git/gh CLI)
+  function gitOut(text) { const el = $('#git-output'); if (el) { el.textContent = text; } }
+  async function runGit(cmd) {
+    if (!window.finch) { gitOut('Git actions are available in the Finch Code desktop app.'); return; }
+    const cwd = state.workspace || (await window.finch.getHome());
+    gitOut(`$ ${cmd}
+
+Running...`);
+    const res = await window.finch.term.exec(cmd, cwd);
+    // capture output by temporarily listening once
+    let out = '';
+    const offD = window.finch.term.onData(({id,data})=>{ if(res && id===res.id) out += data; });
+    const offE = window.finch.term.onExit(({id,data})=>{ if(res && id===res.id){ offD(); offE(); gitOut(`$ ${cmd}
+${out}
+[exit ${data}]`.trim()); if (/status|pull|commit|clone/.test(cmd)) refreshTree(); }});
+  }
+  $('#git-status')?.addEventListener('click', ()=>runGit('git status'));
+  $('#git-pull')?.addEventListener('click', ()=>runGit('git pull'));
+  $('#git-push')?.addEventListener('click', ()=>runGit('git push'));
+  $('#git-commit')?.addEventListener('click', async ()=>{
+    const msg = ($('#git-commit-msg').value || 'Update with Finch Code').replace(/"/g,'\"');
+    await runGit(`git add -A && git commit -m "${msg}" || echo "No commit created"`);
+  });
+  $('#git-clone')?.addEventListener('click', async ()=>{
+    const url = ($('#git-clone-url').value||'').trim();
+    if (!url) { gitOut('Enter a repository URL to clone.'); return; }
+    const cwd = state.workspace || (await window.finch.getHome());
+    await runGit(`git clone ${url}`);
+    gitOut(`Clone started in ${cwd}. Open the cloned folder from Explorer when done.`);
+  });
+  $('#git-open-remote')?.addEventListener('click', async ()=>{
+    await runGit('git remote -v');
+  });
+  $('#git-auth')?.addEventListener('click', async ()=>{ 
+    appendAiMessage('assistant','Starting GitHub sign-in via GitHub CLI OAuth (`gh auth login --web`). Complete the browser flow, then you can clone/pull/push from Finch Code.');
+    $('#panel-ai').classList.remove('hidden'); $('#panel-explorer').classList.add('hidden'); $('#panel-search').classList.add('hidden'); $('#panel-git').classList.add('hidden');
+    $$('.ab-btn[data-panel]').forEach(b=>b.classList.toggle('active', b.dataset.panel==='ai'));
+    await runGit('gh auth login --web --git-protocol https || gh auth login');
+  });
 
   if (window.finch && window.finch.menu) {
     window.finch.menu.onOpenFolder(() => openFolder());

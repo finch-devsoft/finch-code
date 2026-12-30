@@ -68,9 +68,24 @@
 
       <div class="panel-view hidden" id="panel-git">
         <div class="panel-header"><span class="panel-title">SOURCE CONTROL</span></div>
-        <div class="panel-pad">
-          <p class="muted-note">Git integration is coming soon. Use the integrated terminal for git commands in the meantime.</p>
-          <div class="git-hint"><code>git status</code></div>
+        <div class="panel-pad git-panel">
+          <p class="muted-note">Built-in Git tools (uses your system <code>git</code>). For GitHub, use <strong>GitHub login (OAuth)</strong> below (opens <code>gh auth login --web</code>) to clone/pull/push repos.</p>
+          <div class="git-actions">
+            <button class="btn-primary-small" id="git-status">Status</button>
+            <button class="btn-primary-small" id="git-pull">Pull</button>
+            <button class="btn-primary-small" id="git-push">Push</button>
+          </div>
+          <label class="field" style="margin-top:10px;"><span>Clone repository URL</span><input class="input" id="git-clone-url" placeholder="https://github.com/owner/repo.git"></label>
+          <div class="git-actions">
+            <button class="btn-primary-small" id="git-clone">Clone to workspace</button>
+            <button class="btn-primary-small" id="git-open-remote">Open remote</button>
+          </div>
+          <label class="field" style="margin-top:10px;"><span>Commit message</span><input class="input" id="git-commit-msg" placeholder="Update with Finch Code"></label>
+          <div class="git-actions">
+            <button class="btn-primary-small" id="git-commit">Stage + Commit</button>
+            <button class="btn-primary-small" id="git-auth">GitHub login (OAuth)</button>
+          </div>
+          <div class="git-output" id="git-output">Git ready.</div>
         </div>
       </div>
 
@@ -82,14 +97,15 @@
               <div class="ai-msg-head"><span class="spark">&#10022;</span> Finch AI</div>
               <div class="ai-msg-body">
                 <p>Hi! I'm Finch AI, your coding assistant inside Finch Code.</p>
-                <p class="muted-note" style="margin-top:10px;">Connect a model provider in <strong>Settings</strong> to enable AI responses. You can use a local model or an API key.</p>
+                <p class="muted-note" style="margin-top:10px;">Finch Lite is included and free (no setup). For stronger models, switch to Ollama/OpenAI-compatible/Anthropic in <strong>Settings</strong>.</p>
               </div>
             </div>
           </div>
           <div class="ai-compose">
-            <textarea class="ai-input" id="ai-input" rows="3" placeholder="Ask Finch AI... (connect a provider in Settings)"></textarea>
+            <textarea class="ai-input" id="ai-input" rows="3" placeholder="Ask Finch AI to explain, debug, or generate code..."></textarea>
             <div class="ai-compose-row">
-              <span class="ai-model-label" id="ai-model-label">No model connected</span>
+              <button class="btn-primary-small" id="ai-autofix" title="Auto-fix simple syntax/format issues in current file">Auto Fix</button>
+              <span class="ai-model-label" id="ai-model-label">Finch Lite (built-in, free)</span>
               <button class="btn-send" id="ai-send" title="Send">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
               </button>
@@ -151,6 +167,9 @@
             <button class="icon-btn" id="btn-term-clear" title="Clear">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
             </button>
+            <button class="icon-btn" id="btn-term-kill" title="Stop running command">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+            </button>
             <button class="icon-btn" id="btn-term-toggle" title="Toggle Terminal">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
             </button>
@@ -185,6 +204,22 @@
   </div>
 
   <!-- Settings modal -->
+  <!-- Command palette -->
+  <div class="modal-overlay hidden" id="palette-modal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-header">
+        <h2>Command Palette</h2>
+        <button class="icon-btn" id="palette-close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input class="input" id="palette-input" placeholder="Type a command..." />
+        <div class="palette-list" id="palette-list"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay hidden" id="settings-modal">
     <div class="modal">
       <div class="modal-header">
@@ -200,6 +235,7 @@
           <label class="field">
             <span>Provider</span>
             <select class="input" id="setting-provider">
+              <option value="builtin">Finch Lite (built-in, free)</option>
               <option value="none">None (disabled)</option>
               <option value="openai">OpenAI-compatible</option>
               <option value="ollama">Ollama (local)</option>

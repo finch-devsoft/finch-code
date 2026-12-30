@@ -11,10 +11,12 @@ Developed by **Finch Developer Software**, Finch Code combines AI-assisted workf
 
 ## Key Features
 
-* **AI-Native Workflow:** Inline assistance, chat, refactoring help, and bring-your-own model/provider (local or cloud).
-* **Multi-Language Support:** Syntax-friendly editing for Python, JavaScript/TypeScript, Rust, C/C++, Go, Java, C#, HTML/CSS, SQL, and more.
-* **Cross-Platform:** Native desktop builds for macOS, Windows, and Linux.
-* **Built-In Developer Tools:** File explorer, tabbed editor, integrated terminal, and command palette/menu actions.
+* **VS Code-style workflow (Finch flavor):** Activity bar, explorer, tabbed editor, status bar, settings, and built-in terminal inside the IDE.
+* **Built-in Finch Lite AI (free):** Included out of the box for chat, code explanations, bug hints, and simple auto syntax/format fixes — no API key required.
+* **Bring your own model (optional):** Connect Ollama (local), OpenAI-compatible APIs, or Anthropic when you want a stronger model.
+* **Multi-language editing:** JavaScript, TypeScript, Python, Go, Rust, Java, C/C++, C#, PHP, Ruby, Swift, Kotlin, SQL, HTML/CSS, JSON/YAML/TOML, shell scripts, Dockerfile, and more.
+* **Built-In Developer Tools:** File explorer, save/open workflow, integrated terminal, Git panel actions, and command/menu shortcuts.
+* **GitHub-ready workflow:** Use built-in terminal + Git panel with your local `git` / GitHub CLI (`gh auth login`) to clone, pull, commit, and push repos.
 * **Finch CLI:** Open files/folders in Finch Code from your terminal with `finch`.
 * **Raspberry Pi Mode:** Lightweight ARM64 installer/launcher recommended for Ubuntu and Raspberry Pi OS on Raspberry Pi 4/5.
 * **Free Forever:** 100% free for personal, educational, and commercial use.
@@ -112,6 +114,17 @@ irm https://raw.githubusercontent.com/finch-devsoft/finch-code/main/windows-dl/i
 Or download the latest Windows installer (`.exe`) / `.zip` from [Releases](https://github.com/finch-devsoft/finch-code/releases/latest).
 
 ---
+
+## Built-in Terminal + AI (inside Finch Code)
+
+Finch Code includes a built-in terminal panel (toggle with `Ctrl+\`` / `Cmd+\``) so you can run commands without leaving the IDE.
+
+It also includes **Finch Lite AI (built-in, free)**:
+- chat/help in the AI panel
+- code explanations and quick bug hints
+- **Auto Fix** button for simple syntax/format cleanup in the active file
+
+Optional: switch to Ollama / OpenAI-compatible / Anthropic in Settings for more powerful models.
 
 ## Finch Code CLI
 
