@@ -180,8 +180,8 @@ function buildMenu() {
         { label: 'Check for Updates', click: () => mainWindow && mainWindow.webContents.send('menu:check-updates') },
         { label: `Upgrade ${PRODUCT.name}`, click: () => mainWindow && mainWindow.webContents.send('menu:run-upgrade') },
         { type: 'separator' },
-        { label: 'All Finch IDEs (JetBrains-style family)', click: () => shell.openExternal('https://finchcode.surge.sh/#ides') },
-        { label: 'Finch Code Website', click: () => shell.openExternal('https://finchcode.surge.sh') },
+        { label: 'All Finch IDEs (JetBrains-style family)', click: () => shell.openExternal('https://finchdev.surge.sh/#family') },
+        { label: 'Finch Code Website', click: () => shell.openExternal('https://finchdev.surge.sh') },
         { label: 'Documentation', click: () => shell.openExternal('https://github.com/finch-devsoft/finch-code#readme') },
         { label: 'Report an Issue', click: () => shell.openExternal('https://github.com/finch-devsoft/finch-code/issues') },
         { type: 'separator' },
@@ -419,7 +419,7 @@ ipcMain.handle('product:openInIde', async (_e, { slug, targetPath }) => {
       if (fs.existsSync(bin) && await trySpawn(bin, [info])) return { ok: true, launched: bin };
     }
   }
-  return { ok: false, error: `${displayName} (${slug}) is not installed. Download it free from https://finchcode.surge.sh/#ides` };
+  return { ok: false, error: `${displayName} (${slug}) is not installed. Download it free from https://finchdev.surge.sh/#family` };
 });
 function stateHome() { return os.homedir(); }
 
@@ -607,7 +607,7 @@ ipcMain.handle('ai:chat', async (_e, { provider, endpoint, apiKey, model, messag
     const base = (endpoint || defaultBase).replace(/\/$/, '');
     const headers = { 'Content-Type': 'application/json' };
     if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
-    if (provider === 'openrouter') { headers['HTTP-Referer'] = 'https://finchcode.surge.sh'; headers['X-Title'] = PRODUCT.name; }
+    if (provider === 'openrouter') { headers['HTTP-Referer'] = 'https://finchdev.surge.sh'; headers['X-Title'] = PRODUCT.name; }
     const res = await fetch(`${base}/chat/completions`, {
       method: 'POST',
       headers,

@@ -48,7 +48,7 @@
     "logo": "logo.png",
     "socialCard": "brand-card.png"
   },
-  "website": "https://finchcode.surge.sh",
-  "downloads": "https://finchcode.surge.sh/#downloads-finch-etcetera",
+  "website": "https://finchdev.surge.sh",
+  "downloads": "https://finchdev.surge.sh/#ide-finch-etcetera",
   "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-etcetera-brandkit.zip"
 }

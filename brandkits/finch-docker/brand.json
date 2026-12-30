@@ -36,7 +36,7 @@
     "logo": "logo.png",
     "socialCard": "brand-card.png"
   },
-  "website": "https://finchcode.surge.sh",
-  "downloads": "https://finchcode.surge.sh/#downloads-finch-docker",
+  "website": "https://finchdev.surge.sh",
+  "downloads": "https://finchdev.surge.sh/#ide-finch-docker",
   "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-docker-brandkit.zip"
 }

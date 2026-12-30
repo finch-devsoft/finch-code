@@ -33,7 +33,7 @@
     "logo": "logo.png",
     "socialCard": "brand-card.png"
   },
-  "website": "https://finchcode.surge.sh",
-  "downloads": "https://finchcode.surge.sh/#downloads-finch-cup-of-java",
+  "website": "https://finchdev.surge.sh",
+  "downloads": "https://finchdev.surge.sh/#ide-finch-cup-of-java",
   "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-cup-of-java-brandkit.zip"
 }

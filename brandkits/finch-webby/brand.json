@@ -34,7 +34,7 @@
     "logo": "logo.png",
     "socialCard": "brand-card.png"
   },
-  "website": "https://finchcode.surge.sh",
-  "downloads": "https://finchcode.surge.sh/#downloads-finch-webby",
+  "website": "https://finchdev.surge.sh",
+  "downloads": "https://finchdev.surge.sh/#ide-finch-webby",
   "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-webby-brandkit.zip"
 }

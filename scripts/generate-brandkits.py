@@ -194,7 +194,7 @@ def make_social(p, icon_img):
     d.text((60, 150), p['name'], font=f_name, fill=(245, 247, 250))
     d.text((64, 268), p['tagline'][:48], font=fit_font(p['tagline'][:48], 740, 30), fill=(203, 213, 225))
     d.text((64, 350), ' / '.join(p['languages'][:4])[:48] if p['slug'] != 'finch-code' else 'JavaScript · Python · Rust · Go · C++ · Java · +ALL', font=f_lang, fill=hex_rgb(p['accent']))
-    d.text((64, 520), 'Free forever  •  finchcode.surge.sh  •  Built-in AI + Docker', font=f_sub, fill=(148, 163, 184))
+    d.text((64, 520), 'Free forever  •  finchdev.surge.sh  •  Built-in AI + Docker', font=f_sub, fill=(148, 163, 184))
     return bg.convert('RGB')
 
 
@@ -277,8 +277,8 @@ def main():
                 "logo": "logo.png",
                 "socialCard": "brand-card.png"
             },
-            "website": "https://finchcode.surge.sh",
-            "downloads": f"https://finchcode.surge.sh/#downloads-{slug}",
+            "website": "https://finchdev.surge.sh",
+            "downloads": f"https://finchdev.surge.sh/#ide-{slug}",
             "brandKitZip": f"https://github.com/finch-devsoft/finch-code/releases/latest/download/{slug}-brandkit.zip"
         }
         with open(os.path.join(out, 'brand.json'), 'w') as f:

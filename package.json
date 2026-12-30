@@ -9,7 +9,7 @@
     "name": "Finch Developer Software",
     "email": "support@finchcode.dev"
   },
-  "homepage": "https://finchcode.surge.sh",
+  "homepage": "https://finchdev.surge.sh",
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "start": "electron .",

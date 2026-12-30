@@ -296,7 +296,7 @@ Maintainer: Finch Developer Software <support@finchcode.dev>
 Installed-Size: ${installedSize}
 Depends: libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0
 Recommends: libappindicator3-1
-Homepage: https://finchcode.surge.sh
+Homepage: https://finchdev.surge.sh
 Description: ${productName} - ${product.tagline || ''}
  ${product.summary || productName}
 `);

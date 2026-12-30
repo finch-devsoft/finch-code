@@ -5,7 +5,7 @@
   const hasFinch = () => !!(window.finch && window.finch.fs);
   const GH_RELEASES_PAGE = 'https://github.com/finch-devsoft/finch-code/releases/latest';
   const GH_API_LATEST = 'https://api.github.com/repos/finch-devsoft/finch-code/releases/latest';
-  const SITE_URL = 'https://finchcode.surge.sh';
+  const SITE_URL = 'https://finchdev.surge.sh';
   // GitHub CLI's public OAuth client ID (Device Flow needs a public client_id and no client secret).
   const DEFAULT_GH_CLIENT_ID = '178c6fc778ccc68e1d6a';
 

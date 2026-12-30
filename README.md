@@ -2,7 +2,7 @@
 
 **The central monorepo for Finch Developer Software’s IDEs, tooling, brand kits, and release pipeline.**
 
-- **Central website (everything Finch):** https://finchcode.surge.sh
+- **Central website (everything Finch):** https://finchdev.surge.sh
 - **Releases & downloads:** https://github.com/finch-devsoft/finch-code/releases
 - **APT repository (Debian / Ubuntu):** https://finch-devsoft.github.io/finch-apt (`finch-devsoft/finch-apt`)
 - **Homebrew tap (macOS):** `brew tap finch-devsoft/finch` (`finch-devsoft/homebrew-finch`)
@@ -142,7 +142,7 @@ curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/rpi/i
 
 ```bash
 # Hosted directly on the central Finch site:
-curl -fsSL https://finchcode.surge.sh/docker.sh | bash
+curl -fsSL https://finchdev.surge.sh/docker.sh | bash
 
 # Or from the repo (non-interactive + verify):
 curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/docker.sh | bash -s -- --yes --verify

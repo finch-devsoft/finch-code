@@ -35,7 +35,7 @@
     "logo": "logo.png",
     "socialCard": "brand-card.png"
   },
-  "website": "https://finchcode.surge.sh",
-  "downloads": "https://finchcode.surge.sh/#downloads-finch-cmonster",
+  "website": "https://finchdev.surge.sh",
+  "downloads": "https://finchdev.surge.sh/#ide-finch-cmonster",
   "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-cmonster-brandkit.zip"
 }
