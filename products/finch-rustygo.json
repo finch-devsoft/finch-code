@@ -1,0 +1,38 @@
+{
+  "slug": "finch-rustygo",
+  "name": "Finch Rustygo",
+  "shortName": "Rustygo",
+  "monogram": "R/G",
+  "tagline": "Systems speed for Rust and Go.",
+  "languages": [
+    "Rust",
+    "Go"
+  ],
+  "extensions": [
+    "rs",
+    "go"
+  ],
+  "extraNames": [
+    "Cargo.toml",
+    "go.mod",
+    "go.sum"
+  ],
+  "accent": "#f74c00",
+  "accent2": "#00add8",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-rustygo",
+  "appIdSuffix": "rustygo",
+  "executableName": "finch-rustygo",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "Dual-language IDE for Rust and Go developers. Native editing for .rs, .go, Cargo manifests, and Go module files.",
+  "prefixNames": [],
+  "downloadSlug": "finch-rustygo",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Rustygo"
+}

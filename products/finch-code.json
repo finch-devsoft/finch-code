@@ -1,0 +1,32 @@
+{
+  "slug": "finch-code",
+  "name": "Finch Code IDE",
+  "shortName": "Finch Code",
+  "monogram": "ALL",
+  "tagline": "Every language. One IDE. Like IntelliJ IDEA, but better.",
+  "languages": [
+    "All languages — JavaScript, TypeScript, Python, Rust, Go, C/C++, C#, Java, SQL/JSON, HTML/CSS, Shell, Docker, PHP, Ruby, Kotlin, Swift, and more"
+  ],
+  "extensions": [
+    "*"
+  ],
+  "extraNames": [],
+  "accent": "#f28a2e",
+  "accent2": "#ff5e3a",
+  "minRamGb": 1.5,
+  "bigApp": true,
+  "aptPackage": "finch-code",
+  "appIdSuffix": "code",
+  "executableName": "finch-code",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": true,
+    "github": true,
+    "database": true
+  },
+  "summary": "The flagship all-language IDE. Supports every language and file type, with a big feature set and a bigger footprint — not ideal for low-RAM machines.",
+  "prefixNames": [],
+  "downloadSlug": "finch-code",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Code"
+}

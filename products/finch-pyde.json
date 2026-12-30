@@ -1,0 +1,35 @@
+{
+  "slug": "finch-pyde",
+  "name": "Finch Pyde",
+  "shortName": "Pyde",
+  "monogram": "Py",
+  "tagline": "Python, without the bloat.",
+  "languages": [
+    "Python"
+  ],
+  "extensions": [
+    "py",
+    "pyw",
+    "pyi",
+    "ipynb"
+  ],
+  "extraNames": [],
+  "accent": "#3776ab",
+  "accent2": "#ffd343",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-pyde",
+  "appIdSuffix": "pyde",
+  "executableName": "finch-pyde",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "A lightweight, dedicated Python IDE. Edit Python files with full tools; view any other file in a shared folder read-only.",
+  "prefixNames": [],
+  "downloadSlug": "finch-pyde",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Pyde"
+}

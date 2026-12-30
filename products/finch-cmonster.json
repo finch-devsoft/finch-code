@@ -1,0 +1,42 @@
+{
+  "slug": "finch-cmonster",
+  "name": "Finch CMonster",
+  "shortName": "CMonster",
+  "monogram": "C+",
+  "tagline": "Tame C, C++, and C#.",
+  "languages": [
+    "C++",
+    "C",
+    "C#"
+  ],
+  "extensions": [
+    "c",
+    "cpp",
+    "cc",
+    "cxx",
+    "h",
+    "hh",
+    "hpp",
+    "hxx",
+    "cs"
+  ],
+  "extraNames": [],
+  "accent": "#00599c",
+  "accent2": "#a855f7",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-cmonster",
+  "appIdSuffix": "cmonster",
+  "executableName": "finch-cmonster",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "Built for native C, C++, and C# work. Heavyweight capability with a focused language scope.",
+  "prefixNames": [],
+  "downloadSlug": "finch-cmonster",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch CMonster"
+}

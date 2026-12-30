@@ -13,3 +13,9 @@ dist/
 *.zip
 *.tar.gz
 .cache/
+
+# Product build configs (generated)
+/.build/
+
+# Keep brandkit zips tracked (global *.zip ignore is common)
+!brandkits/zips/*.zip

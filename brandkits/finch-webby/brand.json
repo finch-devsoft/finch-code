@@ -1,0 +1,40 @@
+{
+  "brand": "Finch Developer Software \u2014 Finch IDE Family",
+  "productName": "Finch Webby",
+  "shortName": "Webby",
+  "slug": "finch-webby",
+  "monogram": "</>",
+  "tagline": "Beautiful markup & styles.",
+  "languages": [
+    "HTML",
+    "CSS"
+  ],
+  "colors": {
+    "primary": "#e34f26",
+    "secondary": "#264de4",
+    "backgroundDark": "#0b0f14",
+    "surfaceDark": "#111822",
+    "textPrimary": "#f5f7fa",
+    "textMuted": "#94a3b8"
+  },
+  "typography": {
+    "brandWordmark": "Noto Sans Bold / Inter Bold / Segoe UI Bold",
+    "code": "JetBrains Mono, Fira Code, ui-monospace, monospace"
+  },
+  "usage": [
+    "Keep the Finch bird mark intact \u2014 do not stretch or recolor outside brand gradient/monogram.",
+    "Finch Webby primary accent is #e34f26; pair with #264de4 on dark backgrounds (#0b0f14).",
+    "Use icon.svg / icon.png for app icons and favicon.ico for browser tabs.",
+    "All Finch IDEs are free forever for personal, educational, and commercial use."
+  ],
+  "files": {
+    "icon": "icon.png (1024px)",
+    "iconSvg": "icon.svg",
+    "favicon": "favicon.ico",
+    "logo": "logo.png",
+    "socialCard": "brand-card.png"
+  },
+  "website": "https://finchcode.surge.sh",
+  "downloads": "https://finchcode.surge.sh/#downloads-finch-webby",
+  "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-webby-brandkit.zip"
+}

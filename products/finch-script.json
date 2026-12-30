@@ -1,0 +1,40 @@
+{
+  "slug": "finch-script",
+  "name": "Finch Script",
+  "shortName": "Script",
+  "monogram": "JS",
+  "tagline": "JavaScript & TypeScript, fast and focused.",
+  "languages": [
+    "JavaScript",
+    "TypeScript"
+  ],
+  "extensions": [
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx",
+    "mts",
+    "cts"
+  ],
+  "extraNames": [],
+  "accent": "#eab308",
+  "accent2": "#38bdf8",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-script",
+  "appIdSuffix": "script",
+  "executableName": "finch-script",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "Purpose-built IDE for JavaScript and TypeScript. Edit JS/TS natively; other files in your folder open in view-only mode and stay in sync across IDEs.",
+  "prefixNames": [],
+  "downloadSlug": "finch-script",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Script"
+}

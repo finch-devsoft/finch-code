@@ -1,0 +1,42 @@
+{
+  "slug": "finch-php",
+  "name": "Finch PHP IDE",
+  "shortName": "PHP",
+  "monogram": "PHP",
+  "tagline": "Dynamic web backend powerhouse.",
+  "languages": [
+    "PHP"
+  ],
+  "extensions": [
+    "php",
+    "phtml",
+    "php3",
+    "php4",
+    "php5",
+    "php7",
+    "phps",
+    "phar",
+    "inc"
+  ],
+  "extraNames": [
+    "composer.json"
+  ],
+  "accent": "#777bb4",
+  "accent2": "#a78bfa",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-php",
+  "appIdSuffix": "php",
+  "executableName": "finch-php",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "Dedicated PHP IDE with composer.json support, syntax-aware editing, and Docker PHP runtime helpers.",
+  "prefixNames": [],
+  "downloadSlug": "finch-php",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch PHP IDE"
+}

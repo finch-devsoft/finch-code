@@ -1,0 +1,44 @@
+{
+  "slug": "finch-shell",
+  "name": "Finch Shell",
+  "shortName": "Shell",
+  "monogram": ">_",
+  "tagline": "Scripts that ship.",
+  "languages": [
+    "Shell (Bash, Zsh, Fish, sh)",
+    "PowerShell",
+    "Batch"
+  ],
+  "extensions": [
+    "sh",
+    "bash",
+    "zsh",
+    "fish",
+    "ps1",
+    "psm1",
+    "psd1",
+    "bat",
+    "cmd",
+    "ksh",
+    "csh"
+  ],
+  "extraNames": [],
+  "accent": "#22c55e",
+  "accent2": "#065f46",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-shell",
+  "appIdSuffix": "shell",
+  "executableName": "finch-shell",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "Terminal-first scripting IDE for Bash, Shell, PowerShell, and Batch with an integrated terminal front and center.",
+  "prefixNames": [],
+  "downloadSlug": "finch-shell",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Shell"
+}

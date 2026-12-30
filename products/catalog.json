@@ -1,0 +1,18 @@
+{
+  " products_note": "Finch IDE family catalog",
+  "approach": "We take a JetBrains approach to coding: dedicated, language-focused IDEs for specific ecosystems plus one all-language flagship IDE (Finch Code IDE). We regularly update our IDEs and make new ones.",
+  "products": [
+    "finch-code",
+    "finch-script",
+    "finch-pyde",
+    "finch-rustygo",
+    "finch-cmonster",
+    "finch-cup-of-java",
+    "finch-database",
+    "finch-webby",
+    "finch-shell",
+    "finch-docker",
+    "finch-php",
+    "finch-etcetera"
+  ]
+}

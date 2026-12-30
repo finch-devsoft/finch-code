@@ -1,0 +1,40 @@
+{
+  "brand": "Finch Developer Software \u2014 Finch IDE Family",
+  "productName": "Finch Rustygo",
+  "shortName": "Rustygo",
+  "slug": "finch-rustygo",
+  "monogram": "R/G",
+  "tagline": "Systems speed for Rust and Go.",
+  "languages": [
+    "Rust",
+    "Go"
+  ],
+  "colors": {
+    "primary": "#f74c00",
+    "secondary": "#00add8",
+    "backgroundDark": "#0b0f14",
+    "surfaceDark": "#111822",
+    "textPrimary": "#f5f7fa",
+    "textMuted": "#94a3b8"
+  },
+  "typography": {
+    "brandWordmark": "Noto Sans Bold / Inter Bold / Segoe UI Bold",
+    "code": "JetBrains Mono, Fira Code, ui-monospace, monospace"
+  },
+  "usage": [
+    "Keep the Finch bird mark intact \u2014 do not stretch or recolor outside brand gradient/monogram.",
+    "Finch Rustygo primary accent is #f74c00; pair with #00add8 on dark backgrounds (#0b0f14).",
+    "Use icon.svg / icon.png for app icons and favicon.ico for browser tabs.",
+    "All Finch IDEs are free forever for personal, educational, and commercial use."
+  ],
+  "files": {
+    "icon": "icon.png (1024px)",
+    "iconSvg": "icon.svg",
+    "favicon": "favicon.ico",
+    "logo": "logo.png",
+    "socialCard": "brand-card.png"
+  },
+  "website": "https://finchcode.surge.sh",
+  "downloads": "https://finchcode.surge.sh/#downloads-finch-rustygo",
+  "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-rustygo-brandkit.zip"
+}

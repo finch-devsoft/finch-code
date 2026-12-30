@@ -1,0 +1,32 @@
+{
+  "slug": "finch-cup-of-java",
+  "name": "Finch Cup of Java",
+  "shortName": "Cup of Java",
+  "monogram": "☕",
+  "tagline": "Fresh-brewed Java IDE.",
+  "languages": [
+    "Java"
+  ],
+  "extensions": [
+    "java"
+  ],
+  "extraNames": [],
+  "accent": "#ed8b00",
+  "accent2": "#6f4e37",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-cup-of-java",
+  "appIdSuffix": "cupofjava",
+  "executableName": "finch-cup-of-java",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "A dedicated Java IDE. Brew, edit, and build Java classes, with Maven/Gradle and build scripts viewable in the tree.",
+  "prefixNames": [],
+  "downloadSlug": "finch-cup-of-java",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Cup of Java"
+}

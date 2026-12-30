@@ -1,37 +1,32 @@
-name: Build Linux
+name: CI Smoke Check
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  build-linux:
+  smoke:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        arch: [x64, arm64]
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-
+          node-version: 22
       - name: Install dependencies
-        run: npm install
-
-      - name: Build (${{ matrix.arch }})
-        run: npx electron-builder --linux AppImage tar.gz --${{ matrix.arch }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: finch-code-linux-${{ matrix.arch }}
-          path: dist/*
+        run: npm install --no-audit --no-fund
+      - name: Syntax checks
+        run: |
+          node --check src/main.js
+          node --check src/preload.js
+          node --check src/ai-runtime.js
+          node --check src/github.js
+          node --check ui/app.js
+          bash -n docker.sh scripts/finch-docker.sh
+      - name: Packaging smoke test (dir target only, no release upload)
+        run: |
+          node scripts/build-product.js finch-pyde --os linux --arch x64 --dir

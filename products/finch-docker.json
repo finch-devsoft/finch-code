@@ -1,0 +1,45 @@
+{
+  "slug": "finch-docker",
+  "name": "Finch Docker Support IDE",
+  "shortName": "Docker",
+  "monogram": "DK",
+  "tagline": "Containers, Compose, and remote dev.",
+  "languages": [
+    "Dockerfiles",
+    "Docker Compose (YAML)",
+    "Container configs",
+    "Shell"
+  ],
+  "extensions": [
+    "dockerfile",
+    "yaml",
+    "yml",
+    "conf",
+    "ini",
+    "sh"
+  ],
+  "extraNames": [
+    "Dockerfile",
+    "Containerfile"
+  ],
+  "prefixNames": [
+    "Dockerfile."
+  ],
+  "accent": "#2496ed",
+  "accent2": "#0ea5e9",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-docker-ide",
+  "appIdSuffix": "docker",
+  "executableName": "finch-docker-ide",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": true,
+    "github": true,
+    "database": false
+  },
+  "summary": "Built-in Docker desktop & container workspace: Dockerfiles, Compose files, container lifecycle, remote dev containers, and Docker-in-Docker helpers.",
+  "downloadSlug": "finch-docker",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Docker Support IDE"
+}

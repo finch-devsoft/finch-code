@@ -1,65 +1,232 @@
 #!/usr/bin/env bash
-# Finch Code CLI
+# Finch CLI — launcher for the Finch IDE family
+# Usage:
+#   finch [path]                      Open path in default IDE ($FINCH_IDE, default finch-code)
+#   finch open [path]
+#   finch ide <slug> [path]           Open path in a specific Finch IDE
+#   finch list                        List known Finch IDE slugs
+#   finch upgrade [slug]              Upgrade an IDE (default $FINCH_IDE/finch-code)
+#   finch docker ...                  Delegate to finch-docker helper
+#   finch --version|--help
 set -euo pipefail
-VERSION="1.0.0"
-APP_NAME="Finch Code"
+VERSION="1.1.0"
+
+# slug|name|productName|executableName|aptPackage|appIdSuffix
+PRODUCTS=(
+  "finch-code|Finch Code IDE|Finch Code|finch-code|finch-code|code"
+  "finch-script|Finch Script|Finch Script|finch-script|finch-script|script"
+  "finch-pyde|Finch Pyde|Finch Pyde|finch-pyde|finch-pyde|pyde"
+  "finch-rustygo|Finch Rustygo|Finch Rustygo|finch-rustygo|finch-rustygo|rustygo"
+  "finch-cmonster|Finch CMonster|Finch CMonster|finch-cmonster|finch-cmonster|cmonster"
+  "finch-cup-of-java|Finch Cup of Java|Finch Cup of Java|finch-cup-of-java|finch-cup-of-java|cupofjava"
+  "finch-database|Finch Database|Finch Database|finch-database|finch-database|database"
+  "finch-webby|Finch Webby|Finch Webby|finch-webby|finch-webby|webby"
+  "finch-shell|Finch Shell|Finch Shell|finch-shell|finch-shell|shell"
+  "finch-docker|Finch Docker Support IDE|Finch Docker Support IDE|finch-docker-ide|finch-docker-ide|docker"
+  "finch-php|Finch PHP IDE|Finch PHP IDE|finch-php|finch-php|php"
+  "finch-etcetera|Finch Etcetera|Finch Etcetera|finch-etcetera|finch-etcetera|etcetera"
+)
+
+default_slug() {
+  local s="${FINCH_IDE:-${FINCH_PRODUCT:-finch-code}}"
+  echo "$s"
+}
+
+lookup() {
+  local want="$1"
+  local row
+  for row in "${PRODUCTS[@]}"; do
+    IFS='|' read -r slug name product_name exe apt app_id <<< "$row"
+    if [ "$slug" = "$want" ]; then
+      echo "$row"
+      return 0
+    fi
+  done
+  return 1
+}
+
+field() { # row index
+  local row="$1" idx="$2"
+  IFS='|' read -r f0 f1 f2 f3 f4 f5 <<< "$row"
+  case "$idx" in
+    0) echo "$f0" ;; 1) echo "$f1" ;; 2) echo "$f2" ;; 3) echo "$f3" ;; 4) echo "$f4" ;; 5) echo "$f5" ;;
+  esac
+}
 
 show_help() {
   cat <<EOF
-$APP_NAME CLI (finch) v$VERSION
+Finch CLI v$VERSION
 
 Usage:
-  finch [path]            Open a file or folder in Finch Code
-  finch open [path]       Open a file or folder in Finch Code
-  finch .                 Open current directory
-  finch --version         Show version
-  finch --help            Show this help
+  finch [path]                   Open a file/folder in the default Finch IDE ($FINCH_IDE, default finch-code)
+  finch open [path]              Open a file/folder in the default Finch IDE
+  finch ide <slug> [path]        Open a file/folder in a specific IDE
+  finch list                     List available Finch IDE slugs
+  finch upgrade [slug]           Upgrade an IDE (default: default IDE)
+  finch docker ...               Run finch-docker helper (Docker integration)
+  finch --version                Show version
+  finch --help                   Show this help
+
+Environment:
+  FINCH_IDE / FINCH_PRODUCT      Default IDE slug (default: finch-code)
+  FINCH_<SLUG>_BIN               Override executable path (e.g. FINCH_PYDE_BIN)
+
+Examples:
+  finch .                        Open current folder in Finch Code
+  FINCH_IDE=finch-pyde finch .   Open current folder in Finch Pyde
+  finch ide finch-rustygo ~/proj Open a folder in Finch Rustygo
 EOF
 }
 
-open_target() {
+list_products() {
+  printf "%-18s %-24s %-18s %s\n" "SLUG" "NAME" "EXECUTABLE" "APT PACKAGE"
+  local row slug name product_name exe apt app_id
+  for row in "${PRODUCTS[@]}"; do
+    IFS='|' read -r slug name product_name exe apt app_id <<< "$row"
+    printf "%-18s %-24s %-18s %s\n" "$slug" "$product_name" "$exe" "$apt"
+  done
+}
+
+resolve_target() {
   local target="${1:-.}"
   if [ -e "$target" ]; then
-    if [ -d "$1" ]; then target="$(cd "$1" && pwd)"; else target="$(cd "$(dirname "$target")" && pwd)/$(basename "$target")"; fi
+    if [ -d "$target" ]; then
+      target="$(cd "$target" && pwd)"
+    else
+      target="$(cd "$(dirname "$target")" && pwd)/$(basename "$target")"
+    fi
   fi
+  echo "$target"
+}
 
-  if [ -n "${FINCH_CODE_BIN:-}" ] && [ -e "${FINCH_CODE_BIN:-}" ]; then
-    "$FINCH_CODE_BIN" "$target" >/dev/null 2>&1 & disown 2>/dev/null || true
-    echo "Opening in Finch Code: $target"; return 0
+open_target() {
+  local slug="$1"; shift
+  local target
+  target="$(resolve_target "${1:-.}")"
+  local row
+  row="$(lookup "$slug")" || { echo "Unknown Finch IDE slug: $slug" >&2; echo "Run: finch list" >&2; exit 1; }
+  local name product_name exe apt app_id
+  IFS='|' read -r _slug name product_name exe apt app_id <<< "$row"
+
+  # Env override: FINCH_PYDE_BIN etc.
+  local env_key
+  env_key="FINCH_$(echo "$slug" | tr '[:lower:]-' '[:upper:]_')_BIN"
+  # Also support legacy FINCH_CODE_BIN for finch-code
+  local override=""
+  override="${!env_key:-}"
+  if [ -z "$override" ] && [ "$slug" = "finch-code" ]; then
+    override="${FINCH_CODE_BIN:-}"
+  fi
+  if [ -n "$override" ] && [ -e "$override" ]; then
+    "$override" "$target" >/dev/null 2>&1 & disown 2>/dev/null || true
+    echo "Opening in $product_name: $target"; return 0
   fi
 
   local candidates=(
-    "$HOME/.local/share/finch-code/finch-code"
-    "/usr/local/bin/finch-code"
-    "/usr/bin/finch-code"
-    "/Applications/Finch Code.app/Contents/MacOS/Finch Code"
+    "$HOME/.local/share/$slug/$exe"
+    "$HOME/.local/share/$slug/$product_name"
+    "/opt/$product_name/$exe"
+    "/usr/local/bin/$exe"
+    "/usr/bin/$exe"
+    "/Applications/$product_name.app/Contents/MacOS/$product_name"
+    "$HOME/Applications/$product_name.app/Contents/MacOS/$product_name"
   )
+
+  # Legacy Finch Code locations
+  if [ "$slug" = "finch-code" ]; then
+    candidates+=("$HOME/.local/share/finch-code/finch-code" "/Applications/Finch Code.app/Contents/MacOS/Finch Code")
+  fi
+
+  local c
   for c in "${candidates[@]}"; do
     if [ -e "$c" ]; then
       "$c" "$target" >/dev/null 2>&1 & disown 2>/dev/null || true
-      echo "Opening in Finch Code: $target"; return 0
+      echo "Opening in $product_name: $target"; return 0
     fi
   done
 
-  if [ "$(uname -s)" = "Darwin" ] && [ -d "/Applications/Finch Code.app" ]; then
-    open -a "Finch Code" "$target"
-    echo "Opening in Finch Code: $target"; return 0
+  # macOS open -a fallback
+  if [ "$(uname -s 2>/dev/null || echo)" = "Darwin" ] && [ -d "/Applications/$product_name.app" ]; then
+    open -a "$product_name" "$target"
+    echo "Opening in $product_name: $target"; return 0
   fi
 
-  if [ -f "$(pwd)/package.json" ] && grep -q '"name": "finch-code"' "$(pwd)/package.json" 2>/dev/null; then
+  # Windows (Git Bash / MSYS) fallback
+  if [ "${OS:-}" = "Windows_NT" ]; then
+    local win_local="${LOCALAPPDATA:-}"
+    if [ -n "$win_local" ]; then
+      local wp="$win_local/Programs/$product_name/$product_name.exe"
+      if [ -f "$wp" ]; then
+        "$wp" "$target" >/dev/null 2>&1 & disown 2>/dev/null || true
+        echo "Opening in $product_name: $target"; return 0
+      fi
+    fi
+  fi
+
+  # Source checkout convenience (only for finch-code)
+  if [ "$slug" = "finch-code" ] && [ -f "$(pwd)/package.json" ] && grep -q '"name": "finch-code"' "$(pwd)/package.json" 2>/dev/null; then
     echo "Launching Finch Code from source..."; npm start -- -- "$target"; return 0
   fi
 
-  echo "Finch Code app not found. Install it first:" >&2
-  echo "  Linux:   curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux-dl/install.sh | bash" >&2
-  echo "  macOS/Windows: https://github.com/finch-devsoft/finch-code/releases" >&2
+  echo "$product_name app not found." >&2
+  echo "Install it:" >&2
+  echo "  Linux:   curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/linux-dl/install.sh | bash -s -- $slug" >&2
+  echo "  macOS:   curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/mac-dl/install.sh | bash -s -- $slug" >&2
+  echo "  Windows: irm https://raw.githubusercontent.com/finch-devsoft/finch-code/main/windows-dl/install.ps1 | iex" >&2
   exit 1
 }
 
-case "${1:-}" in
+cmd="${1:-}"
+case "$cmd" in
   --help|-h|help) show_help ;;
-  --version|-v|version) echo "finch-code $VERSION" ;;
-  ""|.) open_target "${1:-.}" ;;
-  open) shift; open_target "${1:-.}" ;;
-  *) open_target "$1" ;;
+  --version|-v|version) echo "finch $VERSION" ;;
+  list|ls) list_products ;;
+  upgrade|update)
+    shift || true
+    slug="${1:-$(default_slug)}"
+    echo "Upgrading $slug..."
+    if [ "$(uname -s 2>/dev/null || echo)" = "Darwin" ] || [ "$(uname -s 2>/dev/null || echo)" = "Linux" ]; then
+      curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/scripts/finch-upgrade.sh | bash -s -- "$slug"
+    else
+      echo "Use the Windows installer/upgrade script for Windows." >&2
+      exit 1
+    fi
+    ;;
+  docker)
+    shift || true
+    if command -v finch-docker >/dev/null 2>&1; then
+      exec finch-docker "$@"
+    fi
+    # fallback to local script in source checkout
+    if [ -x "$(pwd)/scripts/finch-docker.sh" ]; then
+      exec "$(pwd)/scripts/finch-docker.sh" "$@"
+    fi
+    echo "finch-docker not found. Install Docker support: curl -fsSL https://raw.githubusercontent.com/finch-devsoft/finch-code/main/docker.sh | bash" >&2
+    exit 1
+    ;;
+  ide)
+    shift || true
+    slug="${1:-$(default_slug)}"
+    shift || true
+    open_target "$slug" "${1:-.}"
+    ;;
+  open)
+    shift || true
+    open_target "$(default_slug)" "${1:-.}"
+    ;;
+  "")
+    open_target "$(default_slug)" "."
+    ;;
+  .|..|/*|./*|../*|~/*)
+    open_target "$(default_slug)" "$cmd"
+    ;;
+  *)
+    # If arg is a known slug and next looks like path/flag absence, treat as `finch ide <slug>`
+    if lookup "$cmd" >/dev/null 2>&1; then
+      shift || true
+      open_target "$cmd" "${1:-.}"
+    else
+      open_target "$(default_slug)" "$cmd"
+    fi
+    ;;
 esac

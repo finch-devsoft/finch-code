@@ -1,0 +1,39 @@
+{
+  "brand": "Finch Developer Software \u2014 Finch IDE Family",
+  "productName": "Finch Code IDE",
+  "shortName": "Finch Code",
+  "slug": "finch-code",
+  "monogram": "ALL",
+  "tagline": "Every language. One IDE. Like IntelliJ IDEA, but better.",
+  "languages": [
+    "All languages \u2014 JavaScript, TypeScript, Python, Rust, Go, C/C++, C#, Java, SQL/JSON, HTML/CSS, Shell, Docker, PHP, Ruby, Kotlin, Swift, and more"
+  ],
+  "colors": {
+    "primary": "#f28a2e",
+    "secondary": "#ff5e3a",
+    "backgroundDark": "#0b0f14",
+    "surfaceDark": "#111822",
+    "textPrimary": "#f5f7fa",
+    "textMuted": "#94a3b8"
+  },
+  "typography": {
+    "brandWordmark": "Noto Sans Bold / Inter Bold / Segoe UI Bold",
+    "code": "JetBrains Mono, Fira Code, ui-monospace, monospace"
+  },
+  "usage": [
+    "Keep the Finch bird mark intact \u2014 do not stretch or recolor outside brand gradient/monogram.",
+    "Finch Code IDE primary accent is #f28a2e; pair with #ff5e3a on dark backgrounds (#0b0f14).",
+    "Use icon.svg / icon.png for app icons and favicon.ico for browser tabs.",
+    "All Finch IDEs are free forever for personal, educational, and commercial use."
+  ],
+  "files": {
+    "icon": "icon.png (1024px)",
+    "iconSvg": "icon.svg",
+    "favicon": "favicon.ico",
+    "logo": "logo.png",
+    "socialCard": "brand-card.png"
+  },
+  "website": "https://finchcode.surge.sh",
+  "downloads": "https://finchcode.surge.sh/#downloads-finch-code",
+  "brandKitZip": "https://github.com/finch-devsoft/finch-code/releases/latest/download/finch-code-brandkit.zip"
+}

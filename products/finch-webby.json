@@ -1,0 +1,39 @@
+{
+  "slug": "finch-webby",
+  "name": "Finch Webby",
+  "shortName": "Webby",
+  "monogram": "</>",
+  "tagline": "Beautiful markup & styles.",
+  "languages": [
+    "HTML",
+    "CSS"
+  ],
+  "extensions": [
+    "html",
+    "htm",
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "svg"
+  ],
+  "extraNames": [],
+  "accent": "#e34f26",
+  "accent2": "#264de4",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-webby",
+  "appIdSuffix": "webby",
+  "executableName": "finch-webby",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": false
+  },
+  "summary": "A crisp, colorful IDE dedicated to HTML and CSS. Open any web project folder and edit markup and styles while viewing scripts read-only.",
+  "prefixNames": [],
+  "downloadSlug": "finch-webby",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Webby"
+}

@@ -1,0 +1,47 @@
+{
+  "slug": "finch-database",
+  "name": "Finch Database",
+  "shortName": "Database",
+  "monogram": "DB",
+  "tagline": "PostgreSQL, SQL, JSON, and data files.",
+  "languages": [
+    "PostgreSQL",
+    "SQL",
+    "JSON",
+    "CSV",
+    "Prisma"
+  ],
+  "extensions": [
+    "sql",
+    "pgsql",
+    "psql",
+    "plsql",
+    "json",
+    "jsonc",
+    "jsonl",
+    "csv",
+    "tsv",
+    "prisma",
+    "sqlite",
+    "db"
+  ],
+  "extraNames": [],
+  "accent": "#336791",
+  "accent2": "#10b981",
+  "minRamGb": 1.0,
+  "bigApp": false,
+  "aptPackage": "finch-database",
+  "appIdSuffix": "database",
+  "executableName": "finch-database",
+  "features": {
+    "docker": true,
+    "dockerPanelFull": false,
+    "github": true,
+    "database": true
+  },
+  "summary": "Focused data IDE for SQL/PostgreSQL queries, schemas, JSON, and CSV files — plus Dockerized PostgreSQL helpers.",
+  "prefixNames": [],
+  "downloadSlug": "finch-database",
+  "repo": "finch-devsoft/finch-code",
+  "productName": "Finch Database"
+}

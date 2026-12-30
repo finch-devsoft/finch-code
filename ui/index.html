@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self' https: http://localhost:*;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://avatars.githubusercontent.com https://*.githubusercontent.com; script-src 'self'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*;">
   <title>Finch Code</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,14 +21,23 @@
         <button class="ab-btn" data-panel="search" title="Search" aria-label="Search">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
-        <button class="ab-btn" data-panel="git" title="Source Control" aria-label="Source Control">
+        <button class="ab-btn" data-panel="git" title="Source Control (local Git)" aria-label="Source Control">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8a2 2 0 002 2h8"/></svg>
         </button>
-        <button class="ab-btn ai" data-panel="ai" title="Finch AI" aria-label="Finch AI">
+        <button class="ab-btn" data-panel="github" title="GitHub (OAuth — browse &amp; edit repositories)" aria-label="GitHub">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.48 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.34 9.34 0 0112 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.48A10.27 10.27 0 0022 12.26C22 6.58 17.52 2 12 2z"/></svg>
+        </button>
+        <button class="ab-btn" data-panel="docker" title="Docker &amp; Containers" aria-label="Docker">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13h18c-.5 4.5-3.5 7-8.5 7S3.5 17.5 3 13z"/><path d="M6 10h3v3H6zM9.5 10h3v3h-3zM9.5 6.5h3v3h-3zM13 10h3v3h-3z"/></svg>
+        </button>
+        <button class="ab-btn ai" data-panel="ai" title="Finch AI (local Ollama + API keys)" aria-label="Finch AI">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l1.8 4.8L18.5 8.5l-4.2 3.2L15.5 17 12 13.8 8.5 17l1.2-5.3L5.5 8.5l4.7-1.7L12 2z"/></svg>
         </button>
       </div>
       <div class="ab-bottom">
+        <button class="ab-btn" id="btn-open-family" title="All Finch IDEs (IDE Family)" aria-label="IDE Family">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
         <button class="ab-btn" id="btn-settings" title="Settings" aria-label="Settings">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 00-1.7-1l-.4-2.6h-3l-.4 2.6a7 7 0 00-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 000 2l-2.1 1.6 1.5 2.6 2.4-1a7 7 0 001.7 1l.4 2.6h3l.4-2.6a7 7 0 001.7-1l2.4 1 1.5-2.6L18.9 13a7 7 0 00.1-1z"/></svg>
         </button>
@@ -50,9 +59,10 @@
           </div>
         </div>
         <div class="workspace-name" id="workspace-name">No folder open</div>
+        <div class="panel-subnote" id="folder-sync-note" style="display:none;">Synced across Finch IDEs &middot; <span style="opacity:.85">other languages open view-only</span></div>
         <div class="file-tree" id="file-tree">
           <div class="empty-tree">
-            <p>Open a folder to start working.</p>
+            <p>Open a folder to start working. Share the same folder with any other Finch IDE — changes sync live.</p>
             <button class="btn-primary-small" id="btn-open-folder-2">Open Folder</button>
           </div>
         </div>
@@ -61,15 +71,19 @@
       <div class="panel-view hidden" id="panel-search">
         <div class="panel-header"><span class="panel-title">SEARCH</span></div>
         <div class="panel-pad">
-          <input class="input" id="search-input" placeholder="Search (coming soon)" disabled>
-          <p class="muted-note">Workspace search will be available in a future update.</p>
+          <input class="input" id="search-input" placeholder="Search in workspace files...">
+          <div class="git-actions" style="margin-top:8px;">
+            <button class="btn-primary-small" id="search-run">Search</button>
+          </div>
+          <div class="git-output" id="search-results">Type a query and press Search.</div>
         </div>
       </div>
 
+      <!-- Local Git panel -->
       <div class="panel-view hidden" id="panel-git">
-        <div class="panel-header"><span class="panel-title">SOURCE CONTROL</span></div>
+        <div class="panel-header"><span class="panel-title">SOURCE CONTROL (LOCAL GIT)</span></div>
         <div class="panel-pad git-panel">
-          <p class="muted-note">Built-in Git tools (uses your system <code>git</code>). For GitHub, use <strong>GitHub login (OAuth)</strong> below (opens <code>gh auth login --web</code>) to clone/pull/push repos.</p>
+          <p class="muted-note">Local <code>git</code> operations on your workspace. For browsing/editing GitHub repositories via OAuth in the editor, open the <strong>GitHub</strong> tab (Octocat icon).</p>
           <div class="git-actions">
             <button class="btn-primary-small" id="git-status">Status</button>
             <button class="btn-primary-small" id="git-pull">Pull</button>
@@ -77,34 +91,143 @@
           </div>
           <label class="field" style="margin-top:10px;"><span>Clone repository URL</span><input class="input" id="git-clone-url" placeholder="https://github.com/owner/repo.git"></label>
           <div class="git-actions">
-            <button class="btn-primary-small" id="git-clone">Clone to workspace</button>
-            <button class="btn-primary-small" id="git-open-remote">Open remote</button>
+            <button class="btn-primary-small" id="git-clone">Clone locally</button>
+            <button class="btn-primary-small" id="git-open-remote">Remote -v</button>
           </div>
-          <label class="field" style="margin-top:10px;"><span>Commit message</span><input class="input" id="git-commit-msg" placeholder="Update with Finch Code"></label>
+          <label class="field" style="margin-top:10px;"><span>Commit message</span><input class="input" id="git-commit-msg" placeholder="Update with Finch"></label>
           <div class="git-actions">
             <button class="btn-primary-small" id="git-commit">Stage + Commit</button>
-            <button class="btn-primary-small" id="git-auth">GitHub login (OAuth)</button>
+            <button class="btn-primary-small" id="git-auth">GitHub OAuth Sign-in</button>
           </div>
           <div class="git-output" id="git-output">Git ready.</div>
         </div>
       </div>
 
+      <!-- GitHub OAuth + Repos panel -->
+      <div class="panel-view hidden" id="panel-github">
+        <div class="panel-header">
+          <span class="panel-title">GITHUB</span>
+          <div class="panel-actions"><button class="icon-btn" id="gh-refresh-status" title="Refresh GitHub status">↻</button></div>
+        </div>
+        <div class="panel-pad gh-panel">
+          <div id="gh-auth-box">
+            <div class="gh-status-line" id="gh-auth-status">Checking sign-in…</div>
+            <div class="gh-user-row hidden" id="gh-user-row">
+              <img id="gh-avatar" width="26" height="26" alt="" class="gh-avatar">
+              <strong id="gh-username"></strong>
+            </div>
+            <div class="git-actions">
+              <button class="btn-accent-small" id="gh-btn-web" title="OAuth via GitHub CLI web flow (opens browser)">OAuth (Browser)</button>
+              <button class="btn-primary-small" id="gh-btn-device" title="OAuth Device Flow — enter a code on github.com/login/device">Device Code Login</button>
+            </div>
+            <div id="gh-device-box" class="gh-device-box hidden">
+              <div class="muted-note">Enter this code at <a href="https://github.com/login/device" id="gh-device-link">github.com/login/device</a>:</div>
+              <div class="gh-user-code" id="gh-user-code">----</div>
+              <div class="gh-device-status muted-note" id="gh-device-status">Waiting for authorization…</div>
+            </div>
+            <label class="field"><span>Or paste a Personal Access Token (repo scope)</span><input class="input" type="password" id="gh-token-input" placeholder="ghp_... or github_pat_..." autocomplete="off"></label>
+            <div class="git-actions">
+              <button class="btn-primary-small" id="gh-btn-token">Sign in with Token</button>
+              <button class="btn-primary-small hidden" id="gh-btn-logout">Sign out</button>
+            </div>
+            <div class="muted-note" id="gh-login-log" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="gh-section-divider"></div>
+          <div class="gh-repos-controls">
+            <label class="field" style="margin-top:0;"><span>Open repository (owner/repo) — public repos work even without sign-in</span>
+              <div class="inline-row"><input class="input" id="gh-manual-repo" placeholder="owner/repo"><button class="btn-primary-small" id="gh-open-manual">Open</button></div>
+            </label>
+            <label class="field"><span>Filter my repositories / or type user or org name</span><input class="input" id="gh-repo-filter" placeholder="Filter… (or enter org/user to browse)"></label>
+            <div class="git-actions">
+              <button class="btn-primary-small" id="gh-load-repos">My Repositories</button>
+              <button class="btn-primary-small" id="gh-load-org">User / Org Repos</button>
+            </div>
+            <div id="gh-repo-list" class="gh-repo-list"><div class="muted-note">Sign in to list your private &amp; organization repos, or open any <code>owner/repo</code> above.</div></div>
+          </div>
+
+          <div id="gh-repo-browser" class="gh-repo-browser hidden">
+            <div class="gh-repo-bar">
+              <strong id="gh-repo-title">owner/repo</strong>
+              <div class="git-actions">
+                <button class="btn-primary-small" id="gh-clone-btn" title="Clone to local disk and open folder">Clone</button>
+                <button class="btn-primary-small" id="gh-web-btn" title="Open on github.com">Web ↗</button>
+                <button class="btn-primary-small" id="gh-close-repo" title="Close repo browser">✕</button>
+              </div>
+            </div>
+            <div class="inline-row" style="margin-top:8px;">
+              <select class="input" id="gh-branch-select" title="Branch"></select>
+              <button class="btn-primary-small" id="gh-new-branch" title="Create a new branch from current branch">+ Branch</button>
+            </div>
+            <input class="input" id="gh-tree-filter" placeholder="Filter remote files…" style="margin-top:8px;">
+            <div id="gh-tree-list" class="gh-tree-list"></div>
+          </div>
+          <div class="git-output" id="gh-panel-output" style="min-height:0;max-height:110px;">GitHub ready.</div>
+        </div>
+      </div>
+
+      <!-- Docker panel -->
+      <div class="panel-view hidden" id="panel-docker">
+        <div class="panel-header">
+          <span class="panel-title">DOCKER</span>
+          <div class="panel-actions"><button class="icon-btn" id="docker-refresh" title="Refresh Docker status">↻</button></div>
+        </div>
+        <div class="panel-pad docker-panel">
+          <div class="docker-status-card" id="docker-status-card">
+            <div id="docker-status-text" class="muted-note">Checking Docker…</div>
+            <div class="git-actions">
+              <button class="btn-accent-small" id="docker-install-setup" title="Run Finch docker.sh to install Docker &amp; dependencies on this machine">Setup Docker (docker.sh)</button>
+              <button class="btn-primary-small" id="docker-install-helper" title="Install the finch-docker helper script">Install finch-docker helper</button>
+            </div>
+          </div>
+          <div class="gh-section-divider"></div>
+          <div class="muted-note" style="margin-bottom:6px;font-weight:600;">Containers</div>
+          <div id="docker-containers" class="docker-containers"><div class="muted-note">No containers listed.</div></div>
+          <div class="gh-section-divider"></div>
+          <div class="muted-note" style="margin-bottom:4px;">Project &amp; Compose actions</div>
+          <div class="git-actions">
+            <button class="btn-primary-small" id="docker-run-project" title="Run current workspace inside a Docker dev container">Run Project in Docker</button>
+            <button class="btn-primary-small" id="docker-compose-up">Compose Up</button>
+            <button class="btn-primary-small" id="docker-compose-down">Compose Down</button>
+          </div>
+          <label class="field"><span>Exec command in container</span>
+            <div class="inline-row">
+              <select class="input" id="docker-exec-container" style="max-width:40%;"></select>
+              <input class="input" id="docker-exec-cmd" placeholder="ls -la /workspace">
+              <button class="btn-primary-small" id="docker-exec-run">Run</button>
+            </div>
+          </label>
+          <div class="git-actions">
+            <button class="btn-primary-small" id="docker-open-task-log">Open Task Output</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI panel -->
       <div class="panel-view hidden" id="panel-ai">
         <div class="panel-header"><span class="panel-title">FINCH AI</span></div>
         <div class="ai-panel">
+          <div class="ai-top-actions" style="padding:10px 12px;border-bottom:1px solid #223042;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-accent-small" id="ai-setup-ollama" title="Install/provision Ollama + qwen2.5-coder:0.5b (free, local, shared across all Finch IDEs)">Setup Free Local AI (qwen2.5-coder:0.5b)</button>
+            <button class="btn-primary-small" id="ai-check-ollama">AI Status</button>
+          </div>
+          <div id="ai-progress-wrap" class="ai-progress-wrap hidden">
+            <div class="ai-progress-track"><div class="ai-progress-bar" id="ai-progress-bar"></div></div>
+            <div class="ai-progress-text" id="ai-progress-text">Setting up local AI…</div>
+          </div>
           <div class="ai-messages" id="ai-messages">
             <div class="ai-msg assistant">
               <div class="ai-msg-head"><span class="spark">&#10022;</span> Finch AI</div>
               <div class="ai-msg-body">
-                <p>Hi! I'm Finch AI, your coding assistant inside Finch Code.</p>
-                <p class="muted-note" style="margin-top:10px;">Finch Lite is included and free (no setup). For stronger models, switch to Ollama/OpenAI-compatible/Anthropic in <strong>Settings</strong>.</p>
+                <p>Hi! I'm Finch AI, your coding assistant.</p>
+                <p class="muted-note" style="margin-top:8px;"><strong>Free local AI</strong> (Ollama + <code>qwen2.5-coder:0.5b</code>) runs on your machine for you and everyone you share Finch with — zero API cost. Click <strong>Setup Free Local AI</strong> above. Or add an OpenAI / Anthropic / Gemini / OpenRouter API key in <strong>Settings</strong>.</p>
               </div>
             </div>
           </div>
           <div class="ai-compose">
-            <textarea class="ai-input" id="ai-input" rows="3" placeholder="Ask Finch AI to explain, debug, or generate code..."></textarea>
+            <textarea class="ai-input" id="ai-input" rows="3" placeholder="Ask Finch AI to explain, debug, or write code…"></textarea>
             <div class="ai-compose-row">
-              <button class="btn-primary-small" id="ai-autofix" title="Auto-fix simple syntax/format issues in current file">Auto Fix</button>
+              <button class="btn-primary-small" id="ai-autofix" title="Auto-fix syntax in current file using AI (or built-in fixer)">Auto Fix</button>
               <span class="ai-model-label" id="ai-model-label">Finch Lite (built-in, free)</span>
               <button class="btn-send" id="ai-send" title="Send">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
@@ -120,16 +243,24 @@
       <div class="tabbar" id="tabbar">
         <div class="tabs" id="tabs"></div>
         <div class="tabbar-actions">
-          <span class="tabbar-brand">Finch Code</span>
+          <button class="btn-mini-link" id="btn-upgrade-top" title="Upgrade this IDE">Upgrade</button>
+          <span class="tabbar-brand" id="tabbar-brand">Finch Code</span>
         </div>
+      </div>
+
+      <div id="banner-stack" class="banner-stack">
+        <div class="banner banner-warn hidden" id="ram-banner"></div>
+        <div class="banner banner-info hidden" id="readonly-banner"></div>
       </div>
 
       <div class="editor-wrap" id="editor-wrap">
         <div class="welcome" id="welcome">
           <div class="welcome-inner">
-            <img src="../assets/logo-mark.png" alt="" class="welcome-logo" width="88" height="88">
-            <h1 class="welcome-title">Finch <span class="accent">Code</span></h1>
-            <p class="welcome-sub">A fast, AI-native IDE by Finch Developer Software.</p>
+            <img src="../assets/logo-mark.png" alt="" class="welcome-logo" id="welcome-logo" width="88" height="88">
+            <h1 class="welcome-title" id="welcome-title">Finch <span class="accent">Code</span></h1>
+            <p class="welcome-sub" id="welcome-sub">A fast, AI-native IDE by Finch Developer Software.</p>
+            <p class="welcome-family-copy">Built the JetBrains way: dedicated IDEs for specific languages, plus Finch Code IDE — ALL. We regularly update our IDEs and make new ones.</p>
+            <div class="welcome-ram" id="welcome-ram">Checking system RAM…</div>
             <div class="welcome-actions">
               <button class="welcome-action" id="welcome-open-folder">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
@@ -139,13 +270,19 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
                 <span>Open File</span>
               </button>
+              <button class="welcome-action" id="welcome-family">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>Explore 11 Specialized IDEs</span>
+              </button>
             </div>
             <div class="welcome-hints">
               <div class="hint"><kbd>Ctrl</kbd>+<kbd>O</kbd> <span>Open folder</span></div>
               <div class="hint"><kbd>Ctrl</kbd>+<kbd>S</kbd> <span>Save file</span></div>
               <div class="hint"><kbd>Ctrl</kbd>+<kbd>`</kbd> <span>Toggle terminal</span></div>
+              <div class="hint"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> <span>Commands</span></div>
             </div>
-            <p class="welcome-ver">v1.0.0 &middot; Free forever</p>
+            <div class="welcome-family-strip" id="welcome-family-strip"></div>
+            <p class="welcome-ver" id="welcome-ver">Free forever &middot; Finch Developer Software</p>
           </div>
         </div>
         <div class="editor-surface hidden" id="editor-surface">
@@ -161,13 +298,14 @@
       <div class="terminal-panel" id="terminal-panel">
         <div class="terminal-bar">
           <div class="terminal-tabs">
-            <span class="terminal-tab active">TERMINAL</span>
+            <span class="terminal-tab active" id="terminal-mode-label">TERMINAL</span>
           </div>
           <div class="terminal-actions">
+            <button class="btn-mini-link" id="btn-term-new-shell" title="Open a persistent interactive PTY shell session">+ Interactive Shell</button>
             <button class="icon-btn" id="btn-term-clear" title="Clear">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
             </button>
-            <button class="icon-btn" id="btn-term-kill" title="Stop running command">
+            <button class="icon-btn" id="btn-term-kill" title="Stop running command / shell">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
             </button>
             <button class="icon-btn" id="btn-term-toggle" title="Toggle Terminal">
@@ -179,7 +317,7 @@
           <div class="terminal-output" id="terminal-output" aria-live="polite"></div>
           <div class="terminal-input-row">
             <span class="terminal-prompt" id="terminal-prompt">❯</span>
-            <input class="terminal-input" id="terminal-input" type="text" spellcheck="false" autocomplete="off" placeholder="Run a command..." />
+            <input class="terminal-input" id="terminal-input" type="text" spellcheck="false" autocomplete="off" placeholder="Run a command… (or click + Interactive Shell)" />
           </div>
         </div>
       </div>
@@ -192,68 +330,72 @@
             <span id="status-branch-name">no repo</span>
           </span>
           <span class="status-item status-ok" id="status-errors">&#10003; Ready</span>
+          <span class="status-item" id="status-sync" title="Cross-IDE live folder sync"></span>
         </div>
         <div class="status-right">
+          <span class="status-item" id="status-ram" title="Detected total RAM / required RAM"></span>
           <span class="status-item" id="status-lang">Plain Text</span>
           <span class="status-item" id="status-eol">UTF-8</span>
           <span class="status-item" id="status-pos">Ln 1, Col 1</span>
-          <span class="status-item accent" id="status-ai">Finch AI: Off</span>
+          <span class="status-item accent" id="status-ai">Finch AI: Lite</span>
         </div>
       </footer>
     </main>
   </div>
 
-  <!-- Settings modal -->
   <!-- Command palette -->
   <div class="modal-overlay hidden" id="palette-modal">
     <div class="modal" style="max-width:720px;">
       <div class="modal-header">
         <h2>Command Palette</h2>
-        <button class="icon-btn" id="palette-close" aria-label="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
+        <button class="icon-btn" id="palette-close" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <input class="input" id="palette-input" placeholder="Type a command..." />
+        <input class="input" id="palette-input" placeholder="Type a command…" />
         <div class="palette-list" id="palette-list"></div>
       </div>
     </div>
   </div>
 
+  <!-- Settings modal -->
   <div class="modal-overlay hidden" id="settings-modal">
     <div class="modal">
       <div class="modal-header">
         <h2>Settings</h2>
-        <button class="icon-btn" id="settings-close" aria-label="Close">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
+        <button class="icon-btn" id="settings-close" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="setting-group">
           <h3>AI Assistant</h3>
-          <p class="muted-note">Configure a model provider to enable Finch AI. Your keys are stored locally on this device.</p>
+          <p class="muted-note">Free local AI uses Ollama + <code>qwen2.5-coder:0.5b</code> (no API key needed, free forever). Or use external API keys — stored encrypted via your OS keychain (Keychain / DPAPI / libsecret), never in plaintext browser storage. Shell environment variables (<code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>GEMINI_API_KEY</code>, <code>OPENROUTER_API_KEY</code>) are also detected automatically.</p>
           <label class="field">
             <span>Provider</span>
             <select class="input" id="setting-provider">
-              <option value="builtin">Finch Lite (built-in, free)</option>
+              <option value="builtin">Finch Lite (built-in heuristic assistant, offline)</option>
+              <option value="ollama">Ollama (local, free) — qwen2.5-coder:0.5b</option>
+              <option value="openai">OpenAI-compatible (API key)</option>
+              <option value="anthropic">Anthropic (API key)</option>
+              <option value="gemini">Google Gemini (API key)</option>
+              <option value="openrouter">OpenRouter (API key)</option>
               <option value="none">None (disabled)</option>
-              <option value="openai">OpenAI-compatible</option>
-              <option value="ollama">Ollama (local)</option>
-              <option value="anthropic">Anthropic</option>
             </select>
           </label>
           <label class="field">
             <span>API Endpoint / Base URL</span>
-            <input class="input" id="setting-endpoint" placeholder="https://api.openai.com/v1 or http://localhost:11434">
+            <input class="input" id="setting-endpoint" placeholder="http://127.0.0.1:11434 or https://api.openai.com/v1">
           </label>
           <label class="field">
-            <span>API Key (if required)</span>
-            <input class="input" id="setting-apikey" type="password" placeholder="sk-...">
+            <span>API Key (if required) — saved in OS keychain</span>
+            <input class="input" id="setting-apikey" type="password" placeholder="Leave blank to keep saved key / use env var" autocomplete="off">
           </label>
           <label class="field">
             <span>Model</span>
-            <input class="input" id="setting-model" placeholder="gpt-4o-mini, llama3, claude-sonnet, etc.">
+            <input class="input" id="setting-model" placeholder="qwen2.5-coder:0.5b">
           </label>
+          <div class="git-actions">
+            <button class="btn-primary-small" id="settings-quick-local">Use Free Local AI (qwen2.5-coder:0.5b)</button>
+            <button class="btn-primary-small" id="settings-setup-local">Install / Pull Local Model</button>
+          </div>
         </div>
         <div class="setting-group">
           <h3>Editor</h3>
@@ -276,6 +418,60 @@
       <div class="modal-footer">
         <button class="btn-ghost-modal" id="settings-cancel">Cancel</button>
         <button class="btn-primary-modal" id="settings-save">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDE Family modal -->
+  <div class="modal-overlay hidden" id="family-modal">
+    <div class="modal family-modal">
+      <div class="modal-header">
+        <div>
+          <h2>The Finch IDE Family</h2>
+          <p class="muted-note" style="margin:4px 0 0;">JetBrains-style specialized IDEs plus Finch Code IDE — ALL. Regular updates. New IDEs regularly.</p>
+        </div>
+        <button class="icon-btn" id="family-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="gap:16px;">
+        <div class="muted-note" id="family-platform-notes">
+          Platforms: <strong>macOS 12.0 Monterey+</strong> &middot; <strong>Windows 10 64-bit (1809 / build 17763+) or Windows 11</strong> (x64, ARM64) &middot; <strong>Linux</strong> Debian/Ubuntu/Arch/Fedora (Red Hat-based distros not supported) &middot; <strong>Raspberry Pi 4 / 5</strong> 64-bit (lightweight ARM64 files recommended).
+        </div>
+        <div class="family-grid" id="family-grid"><div class="muted-note">Loading IDE catalog…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task output modal (Docker, upgrades, installers, clones) -->
+  <div class="modal-overlay hidden" id="task-modal">
+    <div class="modal" style="max-width:860px;width:min(92vw,860px);">
+      <div class="modal-header">
+        <div>
+          <h2 id="task-modal-title">Task Output</h2>
+          <div class="muted-note" id="task-modal-status">Running…</div>
+        </div>
+        <button class="icon-btn" id="task-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="gap:8px;">
+        <pre class="task-pre" id="task-modal-output"></pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary-modal" id="task-modal-done">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update / Upgrade modal -->
+  <div class="modal-overlay hidden" id="update-modal">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <h2 id="update-title">Finch Upgrades</h2>
+        <button class="icon-btn" id="update-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="update-body" style="gap:12px;"></div>
+      <div class="modal-footer">
+        <button class="btn-ghost-modal" id="update-apt-btn">Setup APT repo (Linux)</button>
+        <button class="btn-ghost-modal" id="update-download-btn">Download Installer</button>
+        <button class="btn-primary-modal" id="update-run-btn">Upgrade Now</button>
       </div>
     </div>
   </div>
