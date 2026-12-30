@@ -36,7 +36,7 @@ jobs:
       matrix:
         arch: [x64, arm64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -112,7 +112,7 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -172,7 +172,7 @@ jobs:
       matrix:
         arch: [x64, arm64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -235,7 +235,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout finch-code (product catalog)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Determine version
         id: ver
@@ -257,7 +257,7 @@ jobs:
           done
 
       - name: Checkout finch-apt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: finch-devsoft/finch-apt
           path: finch-apt
@@ -287,7 +287,7 @@ jobs:
           git push --force https://x-access-token:${{ secrets.FINCH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}@github.com/finch-devsoft/finch-apt.git HEAD:main
 
       - name: Checkout homebrew-finch tap
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: finch-devsoft/homebrew-finch
           path: homebrew-finch
