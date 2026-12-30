@@ -734,16 +734,11 @@
   async function runGit(cmd) {
     if (!window.finch) { gitOut('Git actions are available in the Finch Code desktop app.'); return; }
     const cwd = state.workspace || (await window.finch.getHome());
-    gitOut(`$ ${cmd}
-
-Running...`);
-    const res = await window.finch.term.exec(cmd, cwd);
-    // capture output by temporarily listening once
-    let out = '';
-    const offD = window.finch.term.onData(({id,data})=>{ if(res && id===res.id) out += data; });
-    const offE = window.finch.term.onExit(({id,data})=>{ if(res && id===res.id){ offD(); offE(); gitOut(`$ ${cmd}
-${out}
-[exit ${data}]`.trim()); if (/status|pull|commit|clone/.test(cmd)) refreshTree(); }});
+    gitOut(`$ ${cmd}\n\nRunning...`);
+    const res = await window.finch.term.execCapture(cmd, cwd);
+    const output = (res && (res.output || ((res.out||'') + (res.err?`\n${res.err}`:'')))) || '';
+    gitOut(`$ ${cmd}\n${output}\n[exit ${res ? res.code : 1}]`.trim());
+    if (/status|pull|commit|clone|push/.test(cmd)) refreshTree();
   }
   $('#git-status')?.addEventListener('click', ()=>runGit('git status'));
   $('#git-pull')?.addEventListener('click', ()=>runGit('git pull'));

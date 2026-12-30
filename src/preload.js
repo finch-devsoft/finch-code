@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('finch', {
   },
   term: {
     exec: (cmd, cwd) => ipcRenderer.invoke('term:exec', { cmd, cwd }),
+    execCapture: (cmd, cwd) => ipcRenderer.invoke('term:execCapture', { cmd, cwd }),
     kill: (id) => ipcRenderer.invoke('term:kill', { id }),
     onData: (cb) => { const h = (_e, payload) => cb(payload); ipcRenderer.on('term:data', h); return () => ipcRenderer.removeListener('term:data', h); },
     onExit: (cb) => { const h = (_e, payload) => cb(payload); ipcRenderer.on('term:exit', h); return () => ipcRenderer.removeListener('term:exit', h); },

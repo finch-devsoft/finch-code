@@ -211,3 +211,16 @@ ipcMain.handle('term:kill', async (_e, { id }) => {
   if (proc) { try { proc.kill(); } catch (_) {} running.delete(id); }
   return { ok: true };
 });
+
+ipcMain.handle('term:execCapture', async (_e, { cmd, cwd }) => {
+  const shellPath = process.platform === 'win32' ? 'powershell.exe' : (process.env.SHELL || '/bin/bash');
+  const args = process.platform === 'win32' ? ['-Command', cmd] : ['-lc', cmd];
+  return await new Promise((resolve) => {
+    const proc = spawn(shellPath, args, { cwd: cwd || os.homedir(), env: { ...process.env } });
+    let out = ''; let err = '';
+    proc.stdout.on('data', d => out += d.toString('utf8'));
+    proc.stderr.on('data', d => err += d.toString('utf8'));
+    proc.on('close', (code) => resolve({ ok: code === 0, code, out, err, output: (out + (err ? (out ? '\n' : '') + err : '')) }));
+    proc.on('error', (e) => resolve({ ok: false, code: 1, out, err: String(e.message||e), output: String(e.message||e) }));
+  });
+});
