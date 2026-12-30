@@ -14,6 +14,10 @@ on:
         description: 'Space-separated slugs (default: all 12)'
         required: false
         default: 'finch-code finch-script finch-pyde finch-rustygo finch-cmonster finch-cup-of-java finch-database finch-webby finch-shell finch-docker finch-php finch-etcetera'
+      platforms:
+        description: 'Platforms to build (comma-separated: linux,mac,windows)'
+        required: false
+        default: 'linux,mac,windows'
 
 permissions:
   contents: write
@@ -24,6 +28,7 @@ env:
 jobs:
   linux:
     name: Linux ${{ matrix.arch }}
+    if: ${{ github.event_name != 'workflow_dispatch' || contains(github.event.inputs.platforms || 'linux,mac,windows', 'linux') }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -36,7 +41,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install packaging helpers
         run: |
           sudo apt-get update
@@ -68,8 +73,8 @@ jobs:
             cp -f brandkits/zips/*.zip extras/ 2>/dev/null || true
             cp -f docker.sh extras/docker.sh
             cp -f scripts/finch-docker.sh extras/finch-docker.sh
-            sha256sum release-assets/* > release-assets/sha256sums-linux-x64.txt
           fi
+          (cd release-assets && sha256sum * > ../sha256sums-tmp.txt) && mv sha256sums-tmp.txt release-assets/sha256sums-linux-${{ matrix.arch }}.txt
       - name: Upload workflow artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,7 +88,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
-          generate_release_notes: true
+          generate_release_notes: ${{ matrix.arch == 'x64' }}
           files: |
             release-assets/*
             extras/*
@@ -95,12 +100,15 @@ jobs:
 
   macos:
     name: macOS ${{ matrix.arch }}
-    runs-on: macos-14
+    if: ${{ github.event_name != 'workflow_dispatch' || contains(github.event.inputs.platforms || 'linux,mac,windows', 'mac') }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm64, x64]
+        include:
+          - { arch: arm64, runner: macos-15 }
+          - { arch: x64, runner: macos-15-intel }
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
@@ -109,7 +117,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build all products (macOS ${{ matrix.arch }})
         env:
           TARGET_OS: mac
@@ -132,7 +140,7 @@ jobs:
           mkdir -p release-assets
           find dist -maxdepth 2 -type f \( -name "*-mac-${{ matrix.arch }}.dmg" -o -name "*-mac-${{ matrix.arch }}.zip" \) -exec cp -f {} release-assets/ \;
           ls -lh release-assets
-          if command -v sha256sum >/dev/null 2>&1; then sha256sum release-assets/* > release-assets/sha256sums-mac-${{ matrix.arch }}.txt; else shasum -a 256 release-assets/* > release-assets/sha256sums-mac-${{ matrix.arch }}.txt; fi
+          if command -v sha256sum >/dev/null 2>&1; then (cd release-assets && sha256sum * > ../sums-tmp.txt); else (cd release-assets && shasum -a 256 * > ../sums-tmp.txt); fi; mv sums-tmp.txt release-assets/sha256sums-mac-${{ matrix.arch }}.txt
       - name: Upload workflow artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -146,7 +154,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
-          generate_release_notes: true
+          generate_release_notes: false
           files: release-assets/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -156,6 +164,7 @@ jobs:
 
   windows:
     name: Windows ${{ matrix.arch }}
+    if: ${{ github.event_name != 'workflow_dispatch' || contains(github.event.inputs.platforms || 'linux,mac,windows', 'windows') }}
     runs-on: windows-latest
     timeout-minutes: 120
     strategy:
@@ -168,7 +177,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build all products (Windows ${{ matrix.arch }})
         shell: bash
         env:
@@ -193,7 +202,7 @@ jobs:
           mkdir -p release-assets
           find dist -maxdepth 2 -type f \( -name "*-win-${{ matrix.arch }}.exe" -o -name "*-win-${{ matrix.arch }}.zip" \) -exec cp -f {} release-assets/ \;
           ls -lh release-assets
-          sha256sum release-assets/* > release-assets/sha256sums-win-${{ matrix.arch }}.txt
+          (cd release-assets && sha256sum * > ../sums-tmp.txt) && mv sums-tmp.txt release-assets/sha256sums-win-${{ matrix.arch }}.txt
       - name: Upload workflow artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -207,7 +216,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
-          generate_release_notes: true
+          generate_release_notes: false
           files: release-assets/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -217,8 +226,11 @@ jobs:
 
   publish-packages:
     name: Update APT repo & Homebrew tap
-    if: (startsWith(github.ref, 'refs/tags/') || inputs.tag != '') && !cancelled()
+    if: ${{ (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) && !cancelled() }}
     needs: [linux, macos, windows]
+    concurrency:
+      group: finch-publish-packages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -282,10 +294,38 @@ jobs:
           token: ${{ secrets.FINCH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Compute DMG checksums and generate casks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          : > sha256sums.txt
-          curl -fsSL https://api.github.com/repos/finch-devsoft/finch-code/releases/tags/${{ steps.ver.outputs.tag }} | python3 -c "import sys,json; d=json.load(sys.stdin); print('\n'.join(a['browser_download_url'] for a in d.get('assets',[]) if a['name'].endswith('.dmg')))" > dmg-urls.txt || true
-          cat dmg-urls.txt | xargs -P 4 -I {} bash -c 'u="{}"; fname=$(basename "$u"); if HASH=$(curl -fsSL --retry 3 "$u" | sha256sum | cut -d" " -f1); then echo "$HASH  $fname" >> sha256sums.txt; fi' || true
+          mkdir -p sums
+          gh release download "${{ steps.ver.outputs.tag }}" -p 'sha256sums-mac-*.txt' --dir sums --clobber || true
+          gh api repos/finch-devsoft/finch-code/releases/tags/${{ steps.ver.outputs.tag }} --jq '.assets[].name' > asset-names.txt
+          python3 - <<'PY'
+          import hashlib, pathlib, subprocess, urllib.request
+          sums = {}
+          for f in pathlib.Path('sums').glob('sha256sums-mac-*.txt'):
+              for line in f.read_text().splitlines():
+                  parts = line.split()
+                  if len(parts) >= 2:
+                      sums[pathlib.Path(parts[-1]).name] = parts[0].lower()
+          present = set(pathlib.Path('asset-names.txt').read_text().split())
+          import json
+          slugs = json.loads(pathlib.Path('products/catalog.json').read_text())['products']
+          ver = '${{ steps.ver.outputs.version }}'
+          out = []
+          for slug in slugs:
+              for arch in ('arm64', 'x64'):
+                  fname = f"{slug}-{ver}-mac-{arch}.dmg"
+                  if fname not in present:
+                      continue
+                  h = sums.get(fname)
+                  if not h:
+                      url = f"https://github.com/finch-devsoft/finch-code/releases/download/${{ steps.ver.outputs.tag }}/{fname}"
+                      print("Downloading DMG to hash:", fname, flush=True)
+                      h = hashlib.sha256(urllib.request.urlopen(url, timeout=600).read()).hexdigest()
+                  out.append(f"{h}  {fname}")
+          pathlib.Path('sha256sums.txt').write_text('\n'.join(out) + '\n')
+          PY
           cat sha256sums.txt
           python3 homebrew-finch/generate_casks.py \
             --version "${{ steps.ver.outputs.version }}" \
