@@ -27,7 +27,7 @@
     "dist:all-win": "node scripts/build-product.js --all --os win"
   },
   "devDependencies": {
-    "electron": "30.0.9",
+    "electron": "45.8.2",
     "electron-builder": "24.13.3"
   }
 }
